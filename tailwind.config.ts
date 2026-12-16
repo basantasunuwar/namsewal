@@ -2,34 +2,77 @@ import type { Config } from "tailwindcss";
 
 const config: Config = {
   content: [
-    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
     extend: {
-      backgroundImage: {
-        "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
-        "gradient-conic":
-          "conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))",
+      colors: {
+        cocoa: {
+          950: "#1A0F0A",
+          900: "#24150E",
+          800: "#3A2418",
+          700: "#603F26",
+          600: "#7A5236",
+          500: "#94684A",
+        },
+        caramel: {
+          200: "#EED7BC",
+          300: "#E2BD94",
+          400: "#D4A373",
+          500: "#C08552",
+        },
+        cream: {
+          50: "#FFF8F0",
+          100: "#FBEEDD",
+          200: "#F3E0C7",
+        },
+        cherry: {
+          400: "#D4473F",
+          500: "#B3261E",
+          600: "#8E1B15",
+        },
+        pistachio: {
+          300: "#B5C99A",
+          500: "#7E9A5B",
+        },
       },
       fontFamily: {
-        ambit: ["ambit", "sans-serif"],
+        display: ["var(--font-display)", "Georgia", "serif"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        script: ["herofont", "var(--font-display)", "serif"],
       },
-      animation: {
-        spotlight: "spotlight 2s ease .75s 1 forwards",
+      fontSize: {
+        "fluid-hero": ["clamp(3.5rem, 11vw, 10rem)", { lineHeight: "0.9" }],
+        "fluid-xl": ["clamp(2.5rem, 6vw, 5.5rem)", { lineHeight: "0.95" }],
+        "fluid-lg": ["clamp(1.75rem, 3.5vw, 3rem)", { lineHeight: "1.05" }],
+      },
+      transitionTimingFunction: {
+        "out-expo": "cubic-bezier(0.22, 1, 0.36, 1)",
       },
       keyframes: {
-        spotlight: {
-          "0%": {
-            opacity: "0",
-            transform: "translate(-72%, -62%) scale(0.5)",
-          },
-          "100%": {
-            opacity: "1",
-            transform: "translate(-50%,-40%) scale(1)",
-          },
+        bob: {
+          "0%, 100%": { transform: "translateY(0) rotate(-8deg)" },
+          "50%": { transform: "translateY(8px) rotate(8deg)" },
         },
+        marquee: {
+          from: { transform: "translateX(0)" },
+          to: { transform: "translateX(-50%)" },
+        },
+        flicker: {
+          "0%, 100%": { opacity: "1", transform: "scale(1)" },
+          "50%": { opacity: "0.85", transform: "scale(0.96)" },
+        },
+        "fail-safe-out": {
+          to: { opacity: "0", visibility: "hidden" },
+        },
+      },
+      animation: {
+        bob: "bob 2.4s ease-in-out infinite",
+        marquee: "marquee 40s linear infinite",
+        flicker: "flicker 1.6s ease-in-out infinite",
+        // Hides the preloader even if JavaScript never runs.
+        "fail-safe-out": "fail-safe-out 0.6s ease 3.2s forwards",
       },
     },
   },

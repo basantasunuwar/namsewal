@@ -1,30 +1,102 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/ui/Header";
 import Footer from "@/components/ui/Footer";
+import Providers from "@/components/providers/Providers";
+import { branches, SOCIAL } from "@/data/branches";
 
-const inter = Inter({ subsets: ["latin"] });
+const display = Fraunces({
+  subsets: ["latin"],
+  variable: "--font-display",
+  axes: ["SOFT", "opsz"],
+  display: "swap",
+});
+const sans = Inter({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export const metadata: Metadata = {
-  title: `Namsewal Bakery`,
-  description: ``,
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default:
+      "Namsewal Bakery · Cakes, pastries & custom cakes in Itahari and Kathmandu",
+    template: "%s · Namsewal Bakery",
+  },
+  description:
+    "Freshly baked Black Forest, chocolate, red velvet and designer cakes, cupcakes and pastries. Design your own cake online and order from our Itahari and Kathmandu branches.",
+  keywords: [
+    "bakery Itahari",
+    "cake Itahari",
+    "bakery Kathmandu",
+    "custom cake Nepal",
+    "Black Forest cake",
+    "Namsewal Bakery",
+  ],
+  openGraph: {
+    type: "website",
+    siteName: "Namsewal Bakery",
+    locale: "en_NP",
+  },
+  icons: {
+    icon: [
+      { url: "/favicons/favicon-32x32.png", sizes: "32x32" },
+      { url: "/favicons/favicon-16x16.png", sizes: "16x16" },
+    ],
+    apple: "/favicons/apple-touch-icon.png",
+  },
 };
+
+export const viewport: Viewport = {
+  themeColor: "#1A0F0A",
+};
+
+const jsonLd = branches
+  .filter((b) => !b.comingSoon && b.address)
+  .map((b) => ({
+    "@context": "https://schema.org",
+    "@type": "Bakery",
+    name: b.name,
+    image: `${SITE_URL}/assets/logo.jpg`,
+    url: `${SITE_URL}/branches`,
+    telephone: b.phone,
+    email: b.email,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: b.address,
+      addressLocality: b.city,
+      addressCountry: "NP",
+    },
+    geo: b.geo && {
+      "@type": "GeoCoordinates",
+      latitude: b.geo.lat,
+      longitude: b.geo.lng,
+    },
+    priceRange: "NRS 30 – 2000",
+    servesCuisine: "Bakery",
+    sameAs: [SOCIAL.facebook, SOCIAL.instagram],
+  }));
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <link rel="icon" href="/favicon.ico" sizes="any" />
-      <body className={inter.className}>
-        <div className="relative">
+    <html lang="en" className={`${display.variable} ${sans.variable}`}>
+      <body>
+        <script
+          type="application/ld+json"
+          // eslint-disable-next-line react/no-danger
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+        <Providers>
           <Header />
-          {children}
+          <main id="main">{children}</main>
           <Footer />
-        </div>
+        </Providers>
       </body>
     </html>
   );

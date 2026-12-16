@@ -1,0 +1,787 @@
+{
+  "/assets/black_forest.jpg": {
+    "w": 225,
+    "h": 225,
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAQCdASoKAAoAA4BaJZQAAt48lVMgAAD+8pBi6d+VTB4zFalzmm9BCaF8fT+5RMAdwPUCaZYS5MUsCqTh2i7Axno06N+gJ8jgAA=="
+  },
+  "/assets/black_forest_price.jpg": {
+    "w": 960,
+    "h": 960,
+    "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADwAQCdASoKAAoAA4BaJbACdAEegUEnaoAA/vEZOMTddS+L/d1GsVq8GvzX3E/tghxxXE8vLx3fz78m+2I8YB4AAAA=",
+    "poster": true
+  },
+  "/assets/chocolate.jpg": {
+    "w": 800,
+    "h": 800,
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAQCdASoKAAoAA4BaJZQC7ADdh1ofAAD+9mtzT6fsa700b1D7eXn73H0ycF2zxh9zPu6dpwB0r8+LL9KOntaIYuxdKQ46Qq8AAA=="
+  },
+  "/assets/chocolate_1.jpg": {
+    "w": 225,
+    "h": 225,
+    "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADwAQCdASoKAAoAA4BaJQBOgBohql78TYAA/uKVTVfd1+DK63IWk4z13T5PvvUAe+TZoIzwL/Vg5yGG/36QkYFPootL26PUHRa2/DQlQUGmLAAA"
+  },
+  "/assets/chocolate_2.jpg": {
+    "w": 428,
+    "h": 428,
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQAgCdASoKAAoAA4BaJZQC7AEQXFezmA0gAP7Knge2bz1ohF6P7O949LqorgDT2xqS1bnr+pjkwjR4TRJKjFVgT5psUDBp4qEZz97k3Wibo1FxFJMpjUAA"
+  },
+  "/assets/chocolate_4.jpg": {
+    "w": 428,
+    "h": 428,
+    "blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADwAQCdASoKAAoAA4BaJaQAAt0OOMLnGAAA/vQMjFcNzLHCYN2MbxuywuhBxrOFucpt/CTlxrCk1HsZ+yLu9rvqs04/gRAAAAA="
+  },
+  "/assets/chocolate_price.jpg": {
+    "w": 960,
+    "h": 960,
+    "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADQAQCdASoKAAoAA4BaJaACdAD5hFGqoAD+8uKm1w95jxQEATKJcGhX4dmubwjI8zEx2a4EkdXmVatAknI/BmAAAAA=",
+    "poster": true
+  },
+  "/assets/chocolate_price_2.jpg": {
+    "w": 960,
+    "h": 960,
+    "blur": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADwAQCdASoKAAoAA4BaJagCdAEQFTIKF8AA/vLiptbyBg1Tt06syH01nI8buvl8QL4lkgNwJn7kXAAA",
+    "poster": true
+  },
+  "/assets/chocolate_price_3.jpg": {
+    "w": 960,
+    "h": 960,
+    "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAQAgCdASoKAAoAA4BaJbACdADdqpbF81oAAP7xGUNhI/xbjoUWA81Vwj69MXo8X/9biM6QsakxZcT3CeRGEKXPqdvWZ8m/eRZe/XRRAAA=",
+    "poster": true
+  },
+  "/assets/cup_cakes.jpg": {
+    "w": 1365,
+    "h": 2048,
+    "blur": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADwAQCdASoHAAoAA4BaJYgCdAEOaJxPk8AA/uHrJLwfqKQQtPmlAQjjHsfjecbT8bf1dwR72rw1wXLmtxQvNAAA"
+  },
+  "/assets/cup_cakes_1.jpg": {
+    "w": 2048,
+    "h": 1357,
+    "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADQAQCdASoKAAcAA4BaJQBOgBuJIKFOeAD+mEy0UduTytj4QQi+5y5b0GF0DjPT1Pk9nwUAQg5AFgFBa4AAAA=="
+  },
+  "/assets/doll_cake_price.jpg": {
+    "w": 960,
+    "h": 960,
+    "blur": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADQAQCdASoKAAoAA4BaJZQC7AEOxsUcAAD+9Fk9UX89EDbsUok9/fdF48/S2vnUx4EFv4o5kAAAAA==",
+    "poster": true
+  },
+  "/assets/dorem0n_cake_price.jpg": {
+    "w": 960,
+    "h": 960,
+    "blur": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADwAQCdASoKAAoAA4BaJbACdAEOcxkQUgAA/u9ob5MX1OKTDy46SBmz36QyDtflWxXBV7MOnKQy8d6T4uK4zhM+Tv10UQAA",
+    "poster": true
+  },
+  "/assets/fruits_cake.jpg": {
+    "w": 1080,
+    "h": 1080,
+    "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAwAgCdASoKAAoAA4BaJZACdAYs3bPqhhCBgAD+Z81x3ZZdPIUaEHiAfFMWHkX3V5CqxewYv3LtoWcxV56Ln/e88iBHb/hNbxkR6lK9wAA="
+  },
+  "/assets/logo.jpg": {
+    "w": 1051,
+    "h": 1051,
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADwAQCdASoKAAoAA4BaJZgCdADbPhS7GAAA/vS2uJSg4nf1McoC/DD5Sfca69KOm0IhWXZprD8g4EnK9POD1p77q0Gwt6WoklAAAA=="
+  },
+  "/assets/menu.jpg": {
+    "w": 678,
+    "h": 960,
+    "blur": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADwAQCdASoHAAoAA4BaJQBOgCKfBImIqCAA/uxaCMjPksgc0MRmOV5DUAI6/g1DJb5Ks5tj4CAAAA==",
+    "poster": true
+  },
+  "/assets/menu_2.jpg": {
+    "w": 741,
+    "h": 960,
+    "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAACwAQCdASoIAAoAA4BaJZACdADzeHUAAP70tohCSGPksA6bDUSWxVIcErXflWDjpsDmYO9Jt9RTnZQUHBGAAA==",
+    "poster": true
+  },
+  "/assets/offer_1.jpg": {
+    "w": 960,
+    "h": 960,
+    "blur": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADQAQCdASoKAAoAA4BaJagCdAD5jtyiAAD+8uKm1w95FH6nKZmZ0O4Gttmo5hcTUiO3rbIKFz+VyzttFpiwAAAA",
+    "poster": true
+  },
+  "/assets/offer_2.jpg": {
+    "w": 635,
+    "h": 1451,
+    "blur": "data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAACwAQCdASoEAAoAA4BaJZwAAud/3zXAAP7s0oG8m66zxV7rCn8rIr4iMigAAA==",
+    "poster": true
+  },
+  "/assets/pastries.jpg": {
+    "w": 1923,
+    "h": 1620,
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAwAgCdASoKAAgAA4BaJQBOgMWM7euNLQAGAAD+xf1X+uK90pAkhJF8pTMBUxfQuhkB5Gcdpj+La6Neo3NX1T71o9YkIkCQco48zBQCpEoNcQjFcZ2FEAAA"
+  },
+  "/assets/slideshow-v1.jpg": {
+    "w": 1920,
+    "h": 980,
+    "blur": "data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAADQAQCdASoKAAUAA4BaJQBOgCKUemcGIAD+9Gt/5zUs8KX57s2aphyAAAA="
+  },
+  "/assets/slideshow-v2.jpg": {
+    "w": 1920,
+    "h": 980,
+    "blur": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAADQAQCdASoKAAUAA4BaJQBOgCK4SceV/AD+8YJVt36Udh7Nr41EBlzLq9UeLGRkTbDQAAAA"
+  },
+  "/assets/venilla_price.jpg": {
+    "w": 960,
+    "h": 960,
+    "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoKAAoAA4BaJbACdAEQE/JKwAAA/u9lPzO4BYj9LQbkd4/AAp0MJUlmnxa77evRbUExgk7esz5OGhjPsNSAAA==",
+    "poster": true
+  },
+  "/assets/white_forest.jpg": {
+    "w": 275,
+    "h": 183,
+    "blur": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAADQAQCdASoKAAYAA4BaJaQAAt0CNTPKgAD+766AeTrqcbUYiY1fpvPSff12CI+cdWNkBncaZoqhixNAAAA="
+  },
+  "/assets/white_forest_price.jpg": {
+    "w": 960,
+    "h": 960,
+    "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADwAQCdASoKAAoAA4BaJaACdAEQD+uMmCAA/vGBmH4TIoIau7NrmggdGX6cDae56PHv/ElAge92FobJ3Z2i0u0AAAA=",
+    "poster": true
+  },
+  "/category/Cup Cakes/cup_cakes.jpg": {
+    "w": 1365,
+    "h": 2048,
+    "blur": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADwAQCdASoHAAoAA4BaJYgCdAEOaJxPk8AA/uHrJLwfqKQQtPmlAQjjHsfjecbT8bf1dwR72rw1wXLmtxQvNAAA"
+  },
+  "/category/Cup Cakes/cup_cakes_1.jpg": {
+    "w": 2048,
+    "h": 1357,
+    "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADQAQCdASoKAAcAA4BaJQBOgBuJIKFOeAD+mEy0UduTytj4QQi+5y5b0GF0DjPT1Pk9nwUAQg5AFgFBa4AAAA=="
+  },
+  "/category/Fruit Cake/1.jpg": {
+    "w": 261,
+    "h": 186,
+    "blur": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAADwAQCdASoKAAcAA4BaJQBYdhuuBzZdj0AA9rREhXWeCzJK0uffX8m/GlsznwZc/0cBq0O3gAA="
+  },
+  "/category/Fruit Cake/2.jpg": {
+    "w": 260,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAABwAgCdASoKAAoAA4BaJZgCdAYr7qy5Vz53j9XAAP7WJOZ3gFA3xQlWlhgv4pY2sxv6VE06wQq5Mn1R3ojeb7olXuWAzaM3Fc9bsOnZOnrQJjiPvm8J2Stccu4SfMZCdHrjTgnK6AA="
+  },
+  "/category/Fruit Cake/3.jpg": {
+    "w": 260,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADwAQCdASoKAAoAA4BaJZgCdADcUDWW2AAA/uiSPVyHkpW4TNzISz+R9aZlkWmSrTKDdeeVui6yBiDW3Xa/1a+WtoAS1y25OBDSAAAA"
+  },
+  "/category/Fruit Cake/4.jpg": {
+    "w": 260,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAAAwAgCdASoKAAoAA4BaJaACdAELYHslofofwAD+yp2LgjsonjJi8asY+6jx0s16C/JrqAkO5g/+Zzx7+05JXDzCVkQ5mb8AAAA="
+  },
+  "/category/Fruit Cake/5.jpg": {
+    "w": 261,
+    "h": 147,
+    "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAAAQAgCdASoKAAYAA4BaJaACdAEuQ0np2+SAAPw6xnKz5Rr3P8BFl6PwDVWa3YG/xmszeG903oQo51cbpS1b3BMpnIAAAA=="
+  },
+  "/category/Fruit Cake/6.jpg": {
+    "w": 261,
+    "h": 196,
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADwAQCdASoKAAgAA4BaJZACdAELYXZd7aAA/u+pL1ts6UCXnTO3VM7hb35TcM6tw9AGZITY6xyDsxbcRu1Y21zNkFOVXuu2u41wAA=="
+  },
+  "/category/Fruit Cake/7.jpg": {
+    "w": 1080,
+    "h": 1080,
+    "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAwAgCdASoKAAoAA4BaJZACdAYs3bPqhhCBgAD+Z81x3ZZdPIUaEHiAfFMWHkX3V5CqxewYv3LtoWcxV56Ln/e88iBHb/hNbxkR6lK9wAA="
+  },
+  "/category/Premium Cakes/1.jpeg": {
+    "w": 1080,
+    "h": 1080,
+    "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAwAgCdASoKAAoAA4BaJZACdAYs3bPqhhCBgAD+Z81x3ZZdPIUaEHiAfFMWHkX3V5CqxewYv3LtoWcxV56Ln/e88iBHb/hNbxkR6lK9wAA="
+  },
+  "/category/Premium Cakes/10.jpg": {
+    "w": 225,
+    "h": 225,
+    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAABwAgCdASoKAAoAA4BaJbACdAYqNuKh9qPX4uAAAP7tnsHKiTosTMnPFq+lag5nFipzBvsdB3jewVZimp7M/uoY+CbCkg64K5prv2oOq8yIMY+eAAA="
+  },
+  "/category/Premium Cakes/11.jpg": {
+    "w": 261,
+    "h": 196,
+    "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADQAQCdASoKAAgAA4BaJQBOgBwx2/eTvAD+B6L2lzL0Q6eTuHCJVr1Qy5rlFyj70tAYQHYY+OAn3rIt+Lbx05h55WXhns4jJ4vHj3zqcB6AAA=="
+  },
+  "/category/Premium Cakes/12.jpg": {
+    "w": 261,
+    "h": 196,
+    "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADwAQCdASoKAAgAA4BaJbACdAELYrkMkgAA/pvxHxdf4lkLzl0LRTUbwQZx+0SvRaRmnhA1KrCPy6B/aZ8mwHbGAAA="
+  },
+  "/category/Premium Cakes/13.jpg": {
+    "w": 261,
+    "h": 196,
+    "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAwAgCdASoKAAgAA4BaJQBOgMV95vUlSFapQAD+wqXdNPrbDp58W9b8UInNX0sDPRQBhuBnV8YMKOSfy88Yxz8d4DMS32MEsjloTST4PrQAAA=="
+  },
+  "/category/Premium Cakes/14.jpg": {
+    "w": 261,
+    "h": 196,
+    "blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADwAQCdASoKAAgAA4BaJagCdAEfUObCgAAA/uCJWheaSD0qnAE3s32gRSWJo+sGPaq68kBa3PQ8IlG/SskRgA2VG0mFm98AAAA="
+  },
+  "/category/Premium Cakes/15.jpg": {
+    "w": 225,
+    "h": 225,
+    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAAAwAgCdASoKAAoAA4BaJQBOgCLs7FUF1JOAAAD+4madTz0tprij6Qw53/C2jbP80woVa5vgzhKPmhxe0RBlFU2mrdcJpF8PNJCjmoUG0QBZInCK4AA="
+  },
+  "/category/Premium Cakes/16.jpg": {
+    "w": 260,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADwAQCdASoKAAoAA4BaJQBOgBjIFsm+6AAA/uKVIoSWLduGN+HZkh0cDaXKNJTXsmIuopTBTfZE3GOQzfWPc3RELl+ahAwV3EeoopnavbgAAA=="
+  },
+  "/category/Premium Cakes/17.jpg": {
+    "w": 260,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADwAQCdASoKAAoAA4BaJZACdAEQ+Ze+bAAA/usnnFs/APK+VRreuKQ5ZKbsehCPiJKBJM6szqSbRFOk3rSo48wKWmUx4IYWi8ZVkXSM/QU7hC0VAAA="
+  },
+  "/category/Premium Cakes/18.jpg": {
+    "w": 225,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAAAQAgCdASoJAAoAA4BaJbACdAD0ZqK/kmAAAPKk4gXltDaAR+Zm5WsWXs4R2DgqOykEnH5KrTjBngHljjdEPulJp7KdYQfp5g3XY1becf3Qz/GsTszpsbVaML3AQAAA"
+  },
+  "/category/Premium Cakes/19.jpg": {
+    "w": 261,
+    "h": 196,
+    "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADQAQCdASoKAAgAA4BaJYgCw7DbqzcmuAD+5DNvmr9Oioh0boSYFbJQivcwjO/+N6T3856nZku+68TPXKmvddXpbXHPz45QMHu6VPlqYgQGgAAA"
+  },
+  "/category/Premium Cakes/2.jpg": {
+    "w": 261,
+    "h": 196,
+    "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADQAQCdASoKAAgAA4BaJZACdACRp66UAAD+7OGLwNeY8yLqmIZrSXiM+9bzpHh9T1FPQdUZqO0JJZ4ylu3z5qAv/T4VerR6AVhjoaz7kgAAAA=="
+  },
+  "/category/Premium Cakes/20.jpg": {
+    "w": 253,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADQAQCdASoKAAoAA4BaJQBOgBuSc2abkAD+3aLoKiz5pyEmLfM4r75ZRgLLxh2PuHpAD2n1jCDmYU5NEjQELCpvxrskTT9QqufXLcZLQRZ+n31TklIjoR4Kq8041mEAAAA="
+  },
+  "/category/Premium Cakes/21.jpg": {
+    "w": 260,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAAAwAgCdASoKAAoAA4BaJZACdAEUUqPNJ1FIAAD+7QSMICIhKXOz34rsViU8cHM0Y64hwtQubrQcbmrhlP8i79cEKNA3Nfm4O+T5/Ur0pbqnx3W+eo/yiG9UQPI+JiiqGviGn4FragqCoMIAAAA="
+  },
+  "/category/Premium Cakes/22.jpg": {
+    "w": 195,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADwAQCdASoIAAoAA4BaJZgCdAEO6QbTarAA/u6vrYW4PBE6Ninv6Ays9mNU4qBc9OgzUi2bVzpIdiuG9RxhRBhGLZuB+hfTrxwsvmcMGsE8NPvAAAA="
+  },
+  "/category/Premium Cakes/23.jpg": {
+    "w": 195,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQAgCdASoIAAoAA4BaJYwCdAEegXuEXj1QAP7SpHcYwwHgXErllITH2zBuh6TO3X44nYn4Xl7mopu9p3gERN4kIyXlkK1Jr7/CQvKhall5CSKoEbg9gAAA"
+  },
+  "/category/Premium Cakes/24.jpg": {
+    "w": 195,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAACQAQCdASoIAAoAA4BaJbACdACfgwAA/sB4pa9KUON/AbfC/EkzoB6dZLDOEfuQHNEIHbLL+ZlzEqtmu32cftNSk2x67xEp/eKAzgAA"
+  },
+  "/category/Premium Cakes/25.jpg": {
+    "w": 252,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAABQAgCdASoKAAoAA4BaJaACdAYuRn0M91YNovAA/tDssnVMlcOOLmRKa16ISs9rd0xP9V4Mh+3u5wEJGUU3v5/GLQRdwnI8q9ZsrY8OS06pLVx4adWajzfog79yDe2Bj1oTk0ibN3Z0RxfPoAAAAA=="
+  },
+  "/category/Premium Cakes/26.jpg": {
+    "w": 261,
+    "h": 196,
+    "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAQAgCdASoKAAgAA4BaJQBOgCKsTPPdvAZAAP5NKwPJ7Ky/mqEEEcLSiP3IPdBrNNTrjhswPP9//UbhiUCF98Vg/GzMCRxBfUSDoAAA"
+  },
+  "/category/Premium Cakes/27.jpg": {
+    "w": 261,
+    "h": 196,
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAQCdASoKAAgAA4BaJQBOgBmjuuqUAAD7zrU+2wXe0KG9eQAq7EPIPNlssZxKExfE6iKcDb+/K3p3SA4sPGbQNVaVAPSXTBgAAA=="
+  },
+  "/category/Premium Cakes/28.jpg": {
+    "w": 260,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAQAgCdASoKAAoAA4BaJYgCdAEWgaazo7K4AP7PVubV/smhz1c5fxzBAnSLEG+5qrLbvtyV0Y+J8+oT89s66P2MgEc4jPvchJFcqxT8H382czFcbvpLi9Qz+xgvHXtbAAA="
+  },
+  "/category/Premium Cakes/29.jpg": {
+    "w": 260,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADwAQCdASoKAAoAA4BaJbACdAEVGVSvWgAA/unuO4Ri2+qvqPaaRq2jJFQm/rwS4UbJeyEENeSxqKpT0L4Prkg6KO6SLJd6MtHPcZU251+p/zCTRQZZj1DRncWonhpAAAA="
+  },
+  "/category/Premium Cakes/3.jpg": {
+    "w": 251,
+    "h": 165,
+    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADwAQCdASoKAAYAA4BaJbACdAELgDrjuEAA4n9SiNZ4ulkZs6Rgsn4xd8yuqaipJ/wni9NWBSG8QGoclYfkm4ptcXNkYa/MMHoFb/J4Ckv22z5IwAA="
+  },
+  "/category/Premium Cakes/30.jpg": {
+    "w": 195,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADQAQCdASoIAAoAA4BaJQBOgB6WHlOfcAD2HOyYJdPZb7/tnDyDmKpjjsIzByIg7kwLbBUoRuMMfZO1rRPISAj3G/2eXjOemNniINuRkAA="
+  },
+  "/category/Premium Cakes/31.jpg": {
+    "w": 195,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAAAwAgCdASoIAAoAA4BaJYwC7H8AGBu3BOyRgAD8j/hu6qf8pC2Q8jos90ASnMu0VI6IpJz3YdubPOeDPRY5/zQJ633gAA=="
+  },
+  "/category/Premium Cakes/32.jpg": {
+    "w": 260,
+    "h": 240,
+    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAACwAQCdASoKAAkAA4BaJYgCdADYC6gAAP6J3GlxcDZD+YgWALbV75Lt0nzLs755LYyBa9leqUlat2EDrY1xtbrJXEX7zTUmFVLFn1DrN15p6V7gAAA="
+  },
+  "/category/Premium Cakes/33.jpeg": {
+    "w": 720,
+    "h": 960,
+    "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAABQAgCdASoIAAoAA4BaJZgCdAYst2wpSYjK7QAA/q250H+P447Ln0JG2xxv8ZXXlYPok1QPMe608Cqw7KBLWjBsBdEQMpahVyKhuhSBwFtP8cE90LAAAA=="
+  },
+  "/category/Premium Cakes/34.jpeg": {
+    "w": 720,
+    "h": 960,
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQAgCdASoIAAoAA4BaJaACdAEegTqTXGEAAP7KPT2W2HkZDtVatSOwaoHs+pdNuv5V+D6tOeBVC3QDthx8P7cbXYxXKkyzA+9Vj4DNIJJsQCpqCr8CgAAA"
+  },
+  "/category/Premium Cakes/35.jpeg": {
+    "w": 600,
+    "h": 600,
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAwAgCdASoKAAoAA4BaJYwCdAEK1CDGyaQ+AAD+6K1lPvA5E6Rtxg+YxP3+j/EGGXkybARv089lchFgYsP4juoIfQcD9Ewyv6eyv1/76tO3ONcB3iOPPvgA"
+  },
+  "/category/Premium Cakes/36.jpeg": {
+    "w": 817,
+    "h": 1022,
+    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAAAQAgCdASoIAAoAA4BaJbACdAYt9knVi0XAAP7Bh7x3v9pJ3i/oK7yVeVlos2Qm5mdQRhMMp7LfdTciJ2ItkmD6rZuYlKTDEJwkjkzLL5/ybjIAAAA="
+  },
+  "/category/Premium Cakes/37.jpeg": {
+    "w": 1355,
+    "h": 2032,
+    "blur": "data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAADwAQCdASoHAAoAA4BaJYwCdAEO91veBkAA/t5dSf5OezEK/cmoREiX3l9ukdSAAAA="
+  },
+  "/category/Premium Cakes/38.jpeg": {
+    "w": 428,
+    "h": 428,
+    "blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADwAQCdASoKAAoAA4BaJaQAAt0OOMLnGAAA/vQMjFcNzLHCYN2MbxuywuhBxrOFucpt/CTlxrCk1HsZ+yLu9rvqs04/gRAAAAA="
+  },
+  "/category/Premium Cakes/39.jpeg": {
+    "w": 1080,
+    "h": 1080,
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAQCdASoKAAoAA4BaJYwCdADzvmnwAADgLcAVELOaFVlzh+RNY+wkp19WRiDJA0tfIIvadmD03CXeg2l/L6VTQpAKXiwKC5IAAA=="
+  },
+  "/category/Premium Cakes/4.jpg": {
+    "w": 251,
+    "h": 247,
+    "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADwAQCdASoKAAoAA4BaJQBOgBuo+VhSd4AA/oohnR8Heh16nauUmXRDpT9D9Ci9zJ25juN+3/Od4HgXynGCumWRY/GKBtfzlMhGpEAA"
+  },
+  "/category/Premium Cakes/40.jpeg": {
+    "w": 2048,
+    "h": 2048,
+    "blur": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAAAQAgCdASoKAAoAA4BaJQBOgCKe1aWTBOAAAOIGsWaod+KlPGQ7bI5A7lIEAxK6H9Uw0DnX7FAAAA=="
+  },
+  "/category/Premium Cakes/41.jpeg": {
+    "w": 600,
+    "h": 600,
+    "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADwAQCdASoKAAoAA4BaJQAB8S4GxWDHF6gA/vZracXYQyWkoS5tjWjNdj9F5oJlVRWsKLlbOy05PryT35S12vwnkagi4KdFMGWN3/FA+AAAAA=="
+  },
+  "/category/Premium Cakes/42.jpeg": {
+    "w": 1365,
+    "h": 2048,
+    "blur": "data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAACwAQCdASoHAAoAA4BaJZwAAueBEhQAAP7gn69TKoPEptzZZDjJbgc0wAA="
+  },
+  "/category/Premium Cakes/43.jpeg": {
+    "w": 1080,
+    "h": 741,
+    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAABQAgCdASoKAAcAA4BaJZACdAYrJk0sVK77w0AA/sjPXSyPpTne0dCvNdEtiMyuw9TQydNPTuJJXBbycdh5y2qwqUYuE4m47FwlUw9uiqKwpGXEsAA="
+  },
+  "/category/Premium Cakes/44.jpeg": {
+    "w": 1383,
+    "h": 1383,
+    "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAQAgCdASoKAAoAA4BaJZACdADdJ92IrOCAAP7CUWbOYofherHPZTTxE3s2eol8SJup6NzCcSrxLaRAIXRijjQP5CQiDhFZsgibKrdWWaeIAAAA"
+  },
+  "/category/Premium Cakes/45.jpeg": {
+    "w": 600,
+    "h": 600,
+    "blur": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAAAQAgCdASoKAAoAA4BaJbACdAELXa9nxxAAAP64VWExmu+Pg52TSlRkoGmDBvocOI66+UJTdbrCihHc6b11R6S6wINW4fCYlb9f9bfMf+OXbntf/yhHWm0TUAA="
+  },
+  "/category/Premium Cakes/46.jpeg": {
+    "w": 1819,
+    "h": 2048,
+    "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADwAQCdASoJAAoAA4BaJQBYdsVutdJndgAA/pTNCbk0nXb6wr2T5GIzHU/n4Q7aMlf/kseueGTqeXodZZ4vP2JI69Ji/ucsemlDPfvvZErycSwA"
+  },
+  "/category/Premium Cakes/47.jpeg": {
+    "w": 960,
+    "h": 1280,
+    "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAACwAQCdASoIAAoAA4BaJaACdAEOWL4AAMyNcouzlxw9U6ejUwNB7FNTLuonAh+ZVvKfCTlX2zFis64ja1/pYNKTOvQZkm0Mgo1UjeqXQrAAAA=="
+  },
+  "/category/Premium Cakes/48.jpg": {
+    "w": 261,
+    "h": 239,
+    "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAAAwAgCdASoKAAkAA4BaJQBOgCPqUDeFA9BxAAD+4KuFhX6GV7qUA0NQG/qIAv8rA+9ArGIuEK8KLBiloWONy9LwAAA="
+  },
+  "/category/Premium Cakes/49.jpg": {
+    "w": 260,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADQAQCdASoKAAoAA4BaJZwAAlrbNbsjAAD8rGwV1a1g7ZRob0v1pyWeYSoqXpZvGxJfQUR0zyRBZKsuC4UOsQKAAAA="
+  },
+  "/category/Premium Cakes/5.jpg": {
+    "w": 223,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADQAQCdASoIAAoAA4BaJZACdADzcsoaAAD6TY/ixvB8/c7/fDCqQLf40bG2v1unbcuWixOGv37k3nbcz8nLjGd5JZdQ2HvXDWFRbfr0PKUC3yBNaAA="
+  },
+  "/category/Premium Cakes/50.jpeg": {
+    "w": 1875,
+    "h": 1250,
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADwAQCdASoKAAcAA4BaJYgCw7DclpyF5MAA/lYEeruH1Mt9PLhb35dnZU/7SCLQ1Sz10Ffdjq+c/iLPjJFb4/ZKbx8vCCIMyoAAAA=="
+  },
+  "/category/Premium Cakes/51.jpg": {
+    "w": 260,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAAAwAgCdASoKAAoAA4BaJbACdAD5jan++i6wMAD+rZ2gcI3nNxhL11/Iq45J3QO6vLCq3GT4qDA+7vx4zClH6ytqNZ/K/bAO9vhXRkl+t3UMsT8qnbiNh7yzY2I6cAAA"
+  },
+  "/category/Premium Cakes/52.jpg": {
+    "w": 260,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAADwAQCdASoKAAoAA4BaJYwCdAYtBuE2aAAA/meHPkot2xo78c7SrSqMFD+GoknqWE1xRWLvNQy+2c8PAEZc/XV5q9WZuvwCPNAgcv+ds0kvw0og5ACzy9kAMlMAAA=="
+  },
+  "/category/Premium Cakes/53.jpg": {
+    "w": 260,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAABQAgCdASoKAAoAA4BaJZgCdAYulbPqhIRKTAAA/mfaQRdZA+ou57ogghIY3yEG0lBBZnIYAiLZgGchM3DvVd38G+I3mHzXAI42aUxPrL0jXmRAAAA="
+  },
+  "/category/Premium Cakes/54.jpeg": {
+    "w": 720,
+    "h": 960,
+    "blur": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADwAQCdASoIAAoAA4BaJYwCdAEegijfJZAA4n7MtasltlzrvTLkrt+QOzaBc4/Lv8Q23/bXfaGzLaDZEkfrgAAA"
+  },
+  "/category/Premium Cakes/6.jpg": {
+    "w": 168,
+    "h": 252,
+    "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADQAQCdASoHAAoAA4BaJQBdgCPQKryQAAD+W/GzvTPTkm6xTt30K4DfG/bOnmkN5OecPxMuoQPHzGN/VIAAAA=="
+  },
+  "/category/Premium Cakes/7.jpg": {
+    "w": 261,
+    "h": 196,
+    "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAwAgCdASoKAAgAA4BaJQBOgMW+5EwC7Jn1AAD+CPH/+qOQ5jVxQ2HiRHHTr5d/WIfrxoXtwezCAahOe6KlSaSOQZ/CyrXfggL1oGOMLZFboAAA"
+  },
+  "/category/Premium Cakes/8.jpg": {
+    "w": 260,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADwAQCdASoKAAoAA4BaJZACdAELTaEMXCAA/vc9vGvzrcN5aLT0zlvIbltX1lO4h3wIFPii2rWUr/ZrMGMMK/qfeQl2OaAAAAA="
+  },
+  "/category/Premium Cakes/9.jpg": {
+    "w": 261,
+    "h": 196,
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADwAQCdASoKAAgAA4BaJQBOgCBvxdzfreAA/DcZu1gXGw+2zN3C5DL3ve4RzgWcGYsxm9+HqxRWqOhYpazIyjsmPVT8OwKOurUYUUijGHqjr2VS1AegAAAA"
+  },
+  "/category/blackForest/bf1.png": {
+    "w": 1000,
+    "h": 1000,
+    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAABwAgCdASoKAAoAA4BaJYgCdAYtBwLPt1/oqdcAAP7nrYZKbwerfufi4g8c53qTQKzdTbpZz/FmSDuLESLWa2WdzqzDdtlCUmKw+GZETksl2hFggAA="
+  },
+  "/category/blackForest/bf10.png": {
+    "w": 960,
+    "h": 812,
+    "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADwAQCdASoKAAgAA4BaJYwCsAYp5Z/9EgAA/q0AQmgDIZ4e3le8uqGp8Sk7NvuInlHlxwocqwb3oODhHzOSEzOWLKaQzZuePlImsAAA"
+  },
+  "/category/blackForest/bf2.png": {
+    "w": 1200,
+    "h": 1200,
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAQCdASoKAAoAA4BaJZQAAiB7DTAMAAD+8o1bS70AQehP0RoKaD4LWxD67i38OBgy4HwejGRCt7rxG07Kj5T4j8mznFVtqIUAAA=="
+  },
+  "/category/blackForest/bf3.png": {
+    "w": 225,
+    "h": 225,
+    "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAAAwAgCdASoKAAoAA4BaJQBYdiLs6pZEu84gAAD+4liEPOP1THmRl+CO9nxXNhGuBpLMB02Q74c0v8i/bdqFCFldsr+3vsG/oWJ7EkVexRrC8bym7TIAAA=="
+  },
+  "/category/blackForest/bf4.png": {
+    "w": 650,
+    "h": 400,
+    "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAAAwAgCdASoKAAYAA4BaJZQCdAEQdqQRUyjWAAD+lyca3Zmph5383vmJIS+svj2ibsYLU9X6z7G1ijZP1lARqO7zAlgAAA=="
+  },
+  "/category/blackForest/bf5.png": {
+    "w": 1200,
+    "h": 1200,
+    "blur": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADwAQCdASoKAAoAA4BaJZwAAt0GVBGiRAAA/vb0K0p7o06lU5BT50IOxI96+mteIDICDeE+jYUWxO0KruJe1Jb+vt6LhjgA"
+  },
+  "/category/blackForest/bf6.png": {
+    "w": 600,
+    "h": 600,
+    "blur": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADwAQCdASoKAAoAA4BaJZQC7AELMbpi4wAA/vVZwXQ8z+ICwUc/fMdGH1Um0CG6DfKy0eQF6hKrI+hZPHlMrYMY2efQoAAA"
+  },
+  "/category/blackForest/bf7.png": {
+    "w": 1440,
+    "h": 1409,
+    "blur": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAABwAgCdASoKAAoAA4BaJZQCdAYvNuAIjgd9s8eAAP7f6oAc26utjpFmmceBui3YxLPfwY1Po8foUWDMOeIiKb5Fq0mVZ9mFHIkNjTnk2RG3wR5YVLupchBEEKjY0gi4AAA="
+  },
+  "/category/blackForest/bf8.png": {
+    "w": 414,
+    "h": 414,
+    "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAABQAgCdASoKAAoAA4BaJYwCdAYs3mx8xwn3kAAA/uiTnx3SUevCPGNwC8MYMdLpM2s/Ar2avlBCMNNTKRUSpWovDuGfilZH0BWHAAAA"
+  },
+  "/category/blackForest/bf9.png": {
+    "w": 960,
+    "h": 720,
+    "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADQAQCdASoKAAgAA4BaJYgCdADbalSGsAD7yN8lkWNnHMSt5HjBNXhJzkRx8uiIbfYEIconKziVVGQtzYBcSMpPAAA="
+  },
+  "/category/blackForest/black_forest.jpg": {
+    "w": 225,
+    "h": 225,
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAQCdASoKAAoAA4BaJZQAAt48lVMgAAD+8pBi6d+VTB4zFalzmm9BCaF8fT+5RMAdwPUCaZYS5MUsCqTh2i7Axno06N+gJ8jgAA=="
+  },
+  "/category/blackForest/black_forest_price.jpg": {
+    "w": 960,
+    "h": 960,
+    "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADwAQCdASoKAAoAA4BaJbACdAEegUEnaoAA/vEZOMTddS+L/d1GsVq8GvzX3E/tghxxXE8vLx3fz78m+2I8YB4AAAA=",
+    "poster": true
+  },
+  "/category/chocolate/1.jpeg": {
+    "w": 600,
+    "h": 600,
+    "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAQAgCdASoKAAoAA4BaJQBOgMXS3FJceDPgAPz3acBwT0BTN0ULVhuGgMLvcTODfpA9fb9XTzc86HF0hDt1D4BSaeITxouc64P9wAAA"
+  },
+  "/category/chocolate/10.jpg": {
+    "w": 260,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAABQAgCdASoKAAoAA4BaJYwCdAYuluV8DlTFQAAA/vKNW+RaipKY6+QWaAejWyPsHnFSSd0Ei4HYsO2dJm2RnY+q9iPaXZ2TTm6YrOuZgSRGWggA"
+  },
+  "/category/chocolate/11.jpg": {
+    "w": 261,
+    "h": 196,
+    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADwAQCdASoKAAgAA4BaJaACdAEf3QRs9gAA/s4FQAqoon33qufb5qrfLrfv4QPC2SzL1grohu0ai4i493CyiwJi47MWs4ULECM24VQ0ZF3ITEwKYAA="
+  },
+  "/category/chocolate/12.jpg": {
+    "w": 240,
+    "h": 253,
+    "blur": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAQAgCdASoKAAoAA4BaJQBOgB9idsZK1hAAAP3BKU25aa5S+lMJAORcztJflgbz9is0/NrevKbrRsSvEYfzHWFaFxZVeLPpPOxLE4MkMyAlGr9jn2sRcWhb2gB9N9vQAAA="
+  },
+  "/category/chocolate/13.jpg": {
+    "w": 260,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAQAgCdASoKAAoAA4BaJQBOgCIaUHYesNAAAPz3acBviyqGj/cgQ2yUHz8y+Dlj8I6SciFtiEgbPn5QR/+qFVIpCftH/HVluulPypU7AAA="
+  },
+  "/category/chocolate/14.jpeg": {
+    "w": 600,
+    "h": 600,
+    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAAAQAgCdASoKAAoAA4BaJagCdAEfUoG8+mQAAP7KPl7p9qE9VXxXnSLmh5ZdesJE+EGCg+Fk+IqUtSWAfYCeaHAKOrX0Dt4kZyFL43Vg6Dh6XdgAAAA="
+  },
+  "/category/chocolate/15.jpeg": {
+    "w": 500,
+    "h": 751,
+    "blur": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAADwAQCdASoHAAoAA4BaJYwCdAEf/SbLdAAA/ujyRi0hC5feOkbcvTfxu8uhT+BU5kD1QAAA"
+  },
+  "/category/chocolate/16.jpeg": {
+    "w": 400,
+    "h": 400,
+    "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAwAgCdASoKAAoAA4BaJZwAD4TwjlaxGWE/4AD+8oZhW4YEMWaa0jxNxVYGCX4YWdMCUynPLS1w6FlYkcDquyPHLhc30tP8kCFFAAAA"
+  },
+  "/category/chocolate/17.jpeg": {
+    "w": 428,
+    "h": 428,
+    "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAQAgCdASoKAAoAA4BaJYwCdAELX/Q5FOQAAP72Sp+SjhN6bMowzkk9m/uYih/LUzss/H/PlMufDvv4eoiRSZhrEJgMlqLqsJBdFzcAAAA="
+  },
+  "/category/chocolate/18.jpeg": {
+    "w": 2048,
+    "h": 2048,
+    "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADwAQCdASoKAAoAA4BaJYgCdAEO0/3yBmAA/lV0p8VpzpNelomS/TyX5oV0e9fCL0kR6vxbLyXzFXIvhWccsqpdR6hr21Is4dvZPV072ujswAAA"
+  },
+  "/category/chocolate/19.jpeg": {
+    "w": 1448,
+    "h": 1086,
+    "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADwAQCdASoKAAcAA4BaJZwAAveHKL5bukAA/mxDbErekrhhw7vdkEbkHbre1CnwgrO2ILVgMj2IpCcXWblxQUXIAAA="
+  },
+  "/category/chocolate/2.jpeg": {
+    "w": 1000,
+    "h": 1000,
+    "blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADQAQCdASoKAAoAA4BaJZgAAlvPSbAQAAD+x4DBcgIgA3ePplh7YjKrfmp/dxVkYcZ3p1eKLlW6GQFfWiEBtRbfAe+J/66jAAA="
+  },
+  "/category/chocolate/20.jpeg": {
+    "w": 1411,
+    "h": 1851,
+    "blur": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAAAwAgCdASoIAAoAA4BaJQBOgMWg33RXalztIAD82LgdDLU3CNE72ImmMLXIuq8j/hKvBCgR2L12WMzmre6WBtQlLyEKnpjCjxAIBwQj2w4Noy/Dnfnqf+MgAAA="
+  },
+  "/category/chocolate/21.jpg": {
+    "w": 225,
+    "h": 225,
+    "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADwAQCdASoKAAoAA4BaJQBOgBohql78TYAA/uKVTVfd1+DK63IWk4z13T5PvvUAe+TZoIzwL/Vg5yGG/36QkYFPootL26PUHRa2/DQlQUGmLAAA"
+  },
+  "/category/chocolate/22.jpg": {
+    "w": 428,
+    "h": 428,
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQAgCdASoKAAoAA4BaJZQC7AEQXFezmA0gAP7Knge2bz1ohF6P7O949LqorgDT2xqS1bnr+pjkwjR4TRJKjFVgT5psUDBp4qEZz97k3Wibo1FxFJMpjUAA"
+  },
+  "/category/chocolate/23.jpg": {
+    "w": 428,
+    "h": 428,
+    "blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADwAQCdASoKAAoAA4BaJaQAAt0OOMLnGAAA/vQMjFcNzLHCYN2MbxuywuhBxrOFucpt/CTlxrCk1HsZ+yLu9rvqs04/gRAAAAA="
+  },
+  "/category/chocolate/24.jpg": {
+    "w": 960,
+    "h": 960,
+    "blur": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADwAQCdASoKAAoAA4BaJagCdAEQFTIKF8AA/vLiptbyBg1Tt06syH01nI8buvl8QL4lkgNwJn7kXAAA",
+    "poster": true
+  },
+  "/category/chocolate/25.jpg": {
+    "w": 960,
+    "h": 960,
+    "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAQAgCdASoKAAoAA4BaJbACdADdqpbF81oAAP7xGUNhI/xbjoUWA81Vwj69MXo8X/9biM6QsakxZcT3CeRGEKXPqdvWZ8m/eRZe/XRRAAA=",
+    "poster": true
+  },
+  "/category/chocolate/26.jpg": {
+    "w": 960,
+    "h": 960,
+    "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADQAQCdASoKAAoAA4BaJaACdAD5hFGqoAD+8uKm1w95jxQEATKJcGhX4dmubwjI8zEx2a4EkdXmVatAknI/BmAAAAA=",
+    "poster": true
+  },
+  "/category/chocolate/27.jpg": {
+    "w": 800,
+    "h": 800,
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAQCdASoKAAoAA4BaJZQC7ADdh1ofAAD+9mtzT6fsa700b1D7eXn73H0ycF2zxh9zPu6dpwB0r8+LL9KOntaIYuxdKQ46Qq8AAA=="
+  },
+  "/category/chocolate/3.jpg": {
+    "w": 258,
+    "h": 172,
+    "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAAAQAgCdASoKAAcAA4BaJZQCdAELY09uNMcAAP64VU2Tkk5zu+AaMJ67K0nrrKOR6NXyLwvq0kmHVyKuV2kIEi9HTCaYAA=="
+  },
+  "/category/chocolate/4.jpg": {
+    "w": 260,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAwAgCdASoKAAoAA4BaJQBOgCBvkBEBTkJAAAD+yX7RccBk40p1m1Z3WF0Xa4TbCDXn8gsAe4tNUVAJtpq8mJu3W5Egm3kP3agNAShvOAA="
+  },
+  "/category/chocolate/5.png": {
+    "w": 260,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAABQAgCdASoKAAoAA4BaJZACdAYuHwTAojXYSAAA/rbHojKUbXHXNUxGNydLIIXQ9LmqanHzXdgI93s22f3K+vQ0Qi/iysn7utXbQlNjNDG8kAAA"
+  },
+  "/category/chocolate/6.jpg": {
+    "w": 260,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAAAQAgCdASoKAAoAA4BaJYgCdAELZYoh6Dp4AP7yhThqr5OAS16yIpA7ysZ6x9ucueqW2ozyuylw2YEMPCtNwM3g7V7vAAAA"
+  },
+  "/category/chocolate/7.jpg": {
+    "w": 261,
+    "h": 196,
+    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAABQAgCdASoKAAgAA4BaJYgCdAYs3n6sctMweQAA/s+DWnN1dKG3mTdrvgjHBJv4jERHqWYm2vVmQGrr3c8tX1zZIwfvA6R6rqGSrrE7BER+Saf0AAA="
+  },
+  "/category/chocolate/8.jpg": {
+    "w": 260,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADQAQCdASoKAAoAA4BaJQBdgBtsySjRQAD+11ym8+IXwvTZYnOC6OiMFo1EyZgRBilwkGgoJuRk9qAQoRrVaZteymDfnYAwYrSZOqAA"
+  },
+  "/category/chocolate/9.jpg": {
+    "w": 260,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAAAwAgCdASoKAAoAA4BaJZACdAYt9wTOqPBDAAD+tspV3yY+ujh/sHmbybPQP+NWEmtmArhj1R/0vRiFeG04aGD/qfqB1ApZbY7IA02wX0/8MLBZN3WCeIQwAAA="
+  },
+  "/category/doll_cake/1.jpg": {
+    "w": 960,
+    "h": 960,
+    "blur": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADwAQCdASoKAAoAA4BaJbACdAEOcxkQUgAA/u9ob5MX1OKTDy46SBmz36QyDtflWxXBV7MOnKQy8d6T4uK4zhM+Tv10UQAA",
+    "poster": true
+  },
+  "/category/doll_cake/doll_cake_price.jpg": {
+    "w": 960,
+    "h": 960,
+    "blur": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADQAQCdASoKAAoAA4BaJZQC7AEOxsUcAAD+9Fk9UX89EDbsUok9/fdF48/S2vnUx4EFv4o5kAAAAA==",
+    "poster": true
+  },
+  "/category/doll_cake/doraemon.png": {
+    "w": 640,
+    "h": 640,
+    "blur": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAABQAgCdASoKAAoAA4BaJYwCdH8AE58qVbd5GwAA/uCOzro0coslR+ySmL0tkpoiG96gHXntj8uR0EcVruj+fvPs50Mg9v7IAenYZKMqIQ6RtVIgeg268h1AAAA="
+  },
+  "/category/pestries/pastries.jpg": {
+    "w": 1923,
+    "h": 1620,
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAwAgCdASoKAAgAA4BaJQBOgMWM7euNLQAGAAD+xf1X+uK90pAkhJF8pTMBUxfQuhkB5Gcdpj+La6Neo3NX1T71o9YkIkCQco48zBQCpEoNcQjFcZ2FEAAA"
+  },
+  "/category/pestries/pastries1.png": {
+    "w": 1186,
+    "h": 846,
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAQAgCdASoKAAcAA4BaJbAC7AEf543m2eKwAP7XJRcJjCGP+x1m6KiAakoCK0sH1nLC7b8jzRPzk/Ng+Nd47wbo6sMUr6KjpYAAAA=="
+  },
+  "/category/pestries/pastries2.png": {
+    "w": 1148,
+    "h": 1146,
+    "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAQAgCdASoKAAoAA4BaJZwAAl3Q5yh5IkAAAP71ScRXdCMMmIIpOQS8VuYihsser9BXvMjEkHhzooJB4AxJlw5T0LwIaiuS8r9tC5BhWAAAAA=="
+  },
+  "/category/pestries/pastries3.png": {
+    "w": 1166,
+    "h": 764,
+    "blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAAAQAgCdASoKAAcAA4BaJYgCdAEedM0abh9AAP5szAM/nm9OYTuHRiF9bNW1bhTn52XVZW2+qx0XZ2OemJQNx3+s+jh6MY5U2AA="
+  },
+  "/category/red valvet/2.jpg": {
+    "w": 260,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAQAgCdASoKAAoAA4BaJagCdAELZPJv0IMAAP7HgB2IHIpCYcuivyp3MuchIjKVqAGFEQjw/4mChyaqZ0YdfSMQDA99TX5nliMBAAAA"
+  },
+  "/category/red valvet/3.jpeg": {
+    "w": 700,
+    "h": 962,
+    "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAQAgCdASoHAAoAA4BaJYgCdAEfbPgeY28gAP5hbb836GhYW7EXht146WmHVtGLh01fw72jzwoFYjx+X2ijyS7YhwooMs0/Eh4XSwAA"
+  },
+  "/category/venilla/10.jpeg": {
+    "w": 1080,
+    "h": 1350,
+    "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADwAQCdASoIAAoAA4BaJYwCdAEem7ZZLEgA/usyeIS9atgkxYM9WuQXpAiEnbOAqzeUOAJkaabANj86yJAAAA=="
+  },
+  "/category/venilla/11.jpeg": {
+    "w": 428,
+    "h": 428,
+    "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAQAgCdASoKAAoAA4BaJZQCw7D7FpGDclwoAPKMfrn4y+B72h7BX2BCgZ/ZFrg64rL+UCVRmGSpmgrFl9o/iOlEiT1X6sMoCLYmCcAA"
+  },
+  "/category/venilla/12.jpeg": {
+    "w": 818,
+    "h": 960,
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAQCdASoJAAoAA4BaJYwCdAELXECXAAD8tM2mW9UMmzUYPNkr1kMvqbKgoZJlW3swQZl68eLvJqOOezdGaIQ5CaaiVcNUbyDwAA=="
+  },
+  "/category/venilla/13.jpg": {
+    "w": 260,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADwAQCdASoKAAoAA4BaJYwCdADyemtefgAA/uF7yGRQfnSfDSvd+cVD2nXHV6pjkIygM6u2cj8eUDMLNw8Cn/tziulzHfDAwAA="
+  },
+  "/category/venilla/14.jpeg": {
+    "w": 2048,
+    "h": 2048,
+    "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAAAQAgCdASoKAAoAA4BaJZACdAELZSR3kFhgAP55KahMOH3o6cLgr3MGmC3nN5pMi1KHD9+dUmBe6aLFdKbMLoJMAAA="
+  },
+  "/category/venilla/5.jpeg": {
+    "w": 595,
+    "h": 595,
+    "blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAAAQAgCdASoKAAoAA4BaJYwCdAEPAp2jz74AAP7he8hjhSmGBCAy0TOdtpYe8IYefNYnsnVZgeOAC9gwPwhhzs7ahYi1cb0gAAA="
+  },
+  "/category/venilla/6.jpeg": {
+    "w": 1152,
+    "h": 864,
+    "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADwAQCdASoKAAgAA4BaJQBOgB+FeEOPOAAA98uz4mOwLim8OVnaIaytgbWmTLCQgIPaSn15ECy2VqK7/eHTh5jT8SjdDcdEAjVgzAAA"
+  },
+  "/category/venilla/7.jpg": {
+    "w": 217,
+    "h": 260,
+    "blur": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAAAQAgCdASoIAAoAA4BaJaACdAYulkd7OaOAAP71JGH4pbUzod/KcCMbZtUG9gNd6yYTrLMwh08a9jrfgfFQ3bLXBHJPhz7l+tw3fNCq7gGOtT0bUKGi2IT4QAA="
+  },
+  "/category/venilla/8.jpg": {
+    "w": 206,
+    "h": 255,
+    "blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADQAQCdASoIAAoAA4BaJbACdAEO5elwAAD+8SPG4J7HQCvCLyyPe2OctVEfjnct9WKVcJpvvo9E18nqhfzKMbFIOft78jwAAAA="
+  },
+  "/category/venilla/9.jpeg": {
+    "w": 667,
+    "h": 960,
+    "blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADQAQCdASoHAAoAA4BaJZQCdAD0leBoAAD8IbcMyxQxGWH0UmcW4EYJsJstcerqmAETo3bdHWDXkYYNF+BvaE+/fn+Q7n1HAAA="
+  },
+  "/category/venilla/venilla_price.jpg": {
+    "w": 960,
+    "h": 960,
+    "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoKAAoAA4BaJbACdAEQE/JKwAAA/u9lPzO4BYj9LQbkd4/AAp0MJUlmnxa77evRbUExgk7esz5OGhjPsNSAAA==",
+    "poster": true
+  },
+  "/category/whiteForest/wf1.png": {
+    "w": 720,
+    "h": 960,
+    "blur": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAADQAQCdASoIAAoAA4BaJZQCw7D0U2KIoAD81AzIKfY49XBCmbtf3F3kDEIa02mIuPWSy/IAAAA="
+  },
+  "/category/whiteForest/wf2.png": {
+    "w": 960,
+    "h": 640,
+    "blur": "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAAAQAgCdASoKAAcAA4BaJYgCw7ECloxdjecQAP7gw3mmfSTn4K17UJxHaLOVkn5ntiAAAA=="
+  },
+  "/category/whiteForest/wf3.png": {
+    "w": 576,
+    "h": 576,
+    "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADQAQCdASoKAAoAA4BaJQBOgCKeHB8QAAD+7d6kTT04xpzxetQCeIeIssKrK0VB2WZd6wboGazTGESyLP8oSKu17HMCCGsySxG/AAAA"
+  },
+  "/category/whiteForest/wf4.png": {
+    "w": 960,
+    "h": 822,
+    "blur": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAAAQAgCdASoKAAkAA4BaJYwCsAELVyv1W5AAAP7rpVe+5O4ZntOebWVLitOrdZnSf4C2NVsRLBwK2AAA"
+  },
+  "/category/whiteForest/white_forest.jpg": {
+    "w": 275,
+    "h": 183,
+    "blur": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAADQAQCdASoKAAYAA4BaJaQAAt0CNTPKgAD+766AeTrqcbUYiY1fpvPSff12CI+cdWNkBncaZoqhixNAAAA="
+  },
+  "/category/whiteForest/white_forest_price.jpg": {
+    "w": 960,
+    "h": 960,
+    "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADwAQCdASoKAAoAA4BaJaACdAEQD+uMmCAA/vGBmH4TIoIau7NrmggdGX6cDae56PHv/ElAge92FobJ3Z2i0u0AAAA=",
+    "poster": true
+  }
+}
