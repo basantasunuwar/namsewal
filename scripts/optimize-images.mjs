@@ -1,6 +1,6 @@
 // Image pipeline for Namsewal Bakery.
 //
-// - Reads every product/asset image under public/assets and public/category.
+// - Reads every product/asset image under public/assets, public/category and public/stock.
 // - Writes data/imageMeta.json: native width/height + a tiny blur placeholder,
 //   so the UI never stretches an image beyond its real resolution.
 // - Flags promotional posters (text on the brand's purple background) so they
@@ -20,7 +20,7 @@ import sharp from "sharp";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const publicDir = path.join(root, "public");
-const SCAN = ["assets", "category"];
+const SCAN = ["assets", "category", "stock"];
 const EXT = /\.(jpe?g|png|webp)$/i;
 const LOW_RES = 600;
 

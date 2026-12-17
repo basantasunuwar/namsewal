@@ -10,9 +10,9 @@ import {
   IconMapPin,
   IconPhone,
   IconRoute,
+  IconTruckDelivery,
 } from "@tabler/icons-react";
-import type { Branch } from "@/data/branches";
-import { SOCIAL } from "@/data/branches";
+import { telHref, type Branch } from "@/data/branches";
 import { useAchievements } from "@/lib/store/achievements";
 import { formatHours, isOpenNow } from "@/lib/time";
 import { cn } from "@/lib/utils";
@@ -57,7 +57,7 @@ export default function BranchCard({
   showMap?: boolean;
 }) {
   const seeBranch = useAchievements((s) => s.seeBranch);
-  const tel = branch.phone?.replace(/[^+\d]/g, "");
+  const main = branch.phones[0];
 
   return (
     <motion.article
@@ -115,58 +115,78 @@ export default function BranchCard({
           <h3 id={`branch-${branch.id}`} className="font-display text-4xl">
             {branch.city}
           </h3>
-          {branch.comingSoon ? (
-            <span className="rounded-full bg-caramel-400/15 px-3 py-1 text-xs font-semibold text-caramel-300">
-              Details coming soon
-            </span>
-          ) : (
-            <OpenBadge branch={branch} />
-          )}
+          <OpenBadge branch={branch} />
         </div>
 
-        {branch.comingSoon ? (
-          <p className="text-cream-50/70">
-            Our Kathmandu branch details are being added. Message us on Facebook
-            for directions and orders.
-          </p>
-        ) : (
-          <ul className="space-y-3 text-cream-50/75">
-            {branch.address && (
-              <li className="flex gap-3">
-                <IconMapPin
-                  size={20}
-                  className="mt-0.5 shrink-0 text-caramel-400"
-                />
-                {branch.address}
-              </li>
+        <ul className="space-y-3 text-cream-50/75">
+          <li className="flex gap-3">
+            <IconMapPin
+              size={20}
+              className="mt-0.5 shrink-0 text-caramel-400"
+            />
+            {branch.address ?? (
+              <span>
+                {branch.city}, Nepal.{" "}
+                {branch.mapUrl && (
+                  <a
+                    href={branch.mapUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-caramel-300 underline-offset-2 hover:underline"
+                  >
+                    See exact location on Google Maps
+                  </a>
+                )}
+              </span>
             )}
-            {branch.phone && (
-              <li className="flex gap-3">
-                <IconPhone size={20} className="shrink-0 text-caramel-400" />
-                <a href={`tel:${tel}`} className="hover:text-cream-50">
-                  {branch.phone}
-                </a>
-              </li>
-            )}
-            {branch.email && (
-              <li className="flex gap-3">
-                <IconMail size={20} className="shrink-0 text-caramel-400" />
-                <a
-                  href={`mailto:${branch.email}`}
-                  className="break-all hover:text-cream-50"
-                >
-                  {branch.email}
-                </a>
-              </li>
-            )}
+          </li>
+          {branch.phones.length > 0 && (
             <li className="flex gap-3">
-              <IconClock size={20} className="shrink-0 text-caramel-400" />
-              {branch.hours
-                ? formatHours(branch.hours)
-                : "Call us for today's opening hours"}
+              <IconPhone
+                size={20}
+                className="mt-0.5 shrink-0 text-caramel-400"
+              />
+              <span className="flex flex-wrap gap-x-2">
+                {branch.phones.map((p, i) => (
+                  <span key={p}>
+                    <a href={telHref(p)} className="hover:text-cream-50">
+                      {p}
+                    </a>
+                    {i < branch.phones.length - 1 && (
+                      <span className="text-cream-50/30"> /</span>
+                    )}
+                  </span>
+                ))}
+              </span>
             </li>
-          </ul>
-        )}
+          )}
+          {branch.email && (
+            <li className="flex gap-3">
+              <IconMail size={20} className="shrink-0 text-caramel-400" />
+              <a
+                href={`mailto:${branch.email}`}
+                className="break-all hover:text-cream-50"
+              >
+                {branch.email}
+              </a>
+            </li>
+          )}
+          <li className="flex gap-3">
+            <IconClock size={20} className="shrink-0 text-caramel-400" />
+            {branch.hours
+              ? `Open every day, ${formatHours(branch.hours)}`
+              : "Call us for today's opening hours"}
+          </li>
+          {branch.delivery && (
+            <li className="flex gap-3">
+              <IconTruckDelivery
+                size={20}
+                className="shrink-0 text-caramel-400"
+              />
+              Home delivery available. Call or WhatsApp to arrange.
+            </li>
+          )}
+        </ul>
 
         <div className="mt-auto flex flex-wrap gap-3 pt-2">
           {branch.directionsUrl && (
@@ -179,8 +199,8 @@ export default function BranchCard({
               <IconRoute size={18} /> Get directions
             </a>
           )}
-          {tel && (
-            <a href={`tel:${tel}`} className="btn-ghost">
+          {main && (
+            <a href={telHref(main)} className="btn-ghost">
               <IconPhone size={18} /> Call
             </a>
           )}
@@ -192,16 +212,6 @@ export default function BranchCard({
               className="btn-ghost"
             >
               <IconBrandWhatsapp size={18} /> WhatsApp
-            </a>
-          )}
-          {branch.comingSoon && (
-            <a
-              href={SOCIAL.messenger}
-              target="_blank"
-              rel="noreferrer"
-              className="btn-primary"
-            >
-              Message us
             </a>
           )}
         </div>

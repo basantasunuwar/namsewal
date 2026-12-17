@@ -63,7 +63,7 @@ const TITLES: Record<string, [string, string]> = {
   frosting: ["Frost it", "Pick a colour, or go naked and show the layers."],
   toppings: ["Decorate", "Cherries, candles, macarons… go wild."],
   message: ["Say something sweet", "We'll pipe it on by hand."],
-  pickup: ["Pickup", "Which branch, and when?"],
+  pickup: ["Pickup or delivery", "Which branch, and when?"],
   review: ["Your masterpiece", "Here's your cake. Send it to the bakery."],
 };
 
@@ -144,8 +144,8 @@ function Review({
           ],
           ["Message", c.message.trim() || "None"],
           [
-            "Pickup",
-            `${branch.city}${c.date ? `, ${c.date}` : ""}${c.time ? ` · ${c.time}` : ""}`,
+            c.delivery ? "Delivery" : "Pickup",
+            `${c.delivery ? "From " : ""}${branch.city}${c.date ? `, ${c.date}` : ""}${c.time ? ` · ${c.time}` : ""}`,
           ],
         ].map(([k, v]) => (
           <div key={k} className="flex justify-between gap-4 px-5 py-3 text-sm">
@@ -192,8 +192,8 @@ function Review({
           </a>
         ) : (
           <p className="rounded-2xl bg-caramel-400/10 p-4 text-sm text-caramel-200">
-            {branch.city} branch details are coming soon. Copy your order and
-            send it to us on Messenger.
+            WhatsApp isn&apos;t set up for our {branch.city} branch yet. Copy
+            your order and send it to us on Messenger.
           </p>
         )}
         <div className="grid grid-cols-2 gap-3">

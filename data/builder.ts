@@ -1,4 +1,9 @@
 import type { BranchId } from "./branches";
+import {
+  CUSTOMIZATION_FEE as FEE,
+  priceOfDesign,
+  type BranchPrice,
+} from "./prices";
 
 export type Shape = "round" | "square" | "heart";
 export type Tiers = 1 | 2 | 3;
@@ -34,6 +39,8 @@ export type CakeConfig = {
   toppings: Topping[];
   message: string;
   branch: BranchId;
+  /** Home delivery instead of pickup (address and charge arranged over chat). */
+  delivery?: boolean;
   date: string;
   time: string;
 };
@@ -57,39 +64,39 @@ export const WEIGHTS: { id: Weight; label: string; serves: string }[] = [
   { id: 5, label: "5 lb", serves: "Serves 25–30" },
 ];
 
-/** Prices per lb come from the live menu (data/categoryData.ts). */
+/** Prices per lb, per branch, come from the price list (data/prices.ts). */
 export const SPONGES: {
   id: SpongeId;
   label: string;
-  pricePerLb: number;
+  prices: BranchPrice;
   color: string;
   category: string;
 }[] = [
   {
     id: "vanilla",
     label: "Vanilla",
-    pricePerLb: 500,
+    prices: priceOfDesign("vanilla"),
     color: "#EED7BC",
     category: "vanilla",
   },
   {
     id: "chocolate",
     label: "Chocolate",
-    pricePerLb: 800,
+    prices: priceOfDesign("chocolate"),
     color: "#4A2C1C",
     category: "chocolate",
   },
   {
     id: "red-velvet",
     label: "Red velvet",
-    pricePerLb: 900,
+    prices: priceOfDesign("red-velvet"),
     color: "#9C1F19",
     category: "red-velvet",
   },
   {
     id: "fruit",
     label: "Fruit",
-    pricePerLb: 950,
+    prices: priceOfDesign("fruit-cake"),
     color: "#E2BD94",
     category: "fruit-cake",
   },
@@ -154,7 +161,7 @@ export const STEPS = [
 
 export type StepId = (typeof STEPS)[number]["id"];
 
-export const CUSTOMIZATION_FEE = 300;
+export const CUSTOMIZATION_FEE = FEE;
 
 export const isCustomized = (c: CakeConfig) =>
   c.message.trim().length > 0 ||
@@ -163,9 +170,11 @@ export const isCustomized = (c: CakeConfig) =>
 
 export const priceOf = (c: CakeConfig) => {
   const sponge = SPONGES.find((s) => s.id === c.sponge) ?? SPONGES[0];
-  const base = sponge.pricePerLb * c.weight;
-  const fee = isCustomized(c) ? CUSTOMIZATION_FEE : 0;
-  return { base, fee, total: base + fee, perLb: sponge.pricePerLb };
+  // Every Studio sponge has a price at both branches (see data/prices.ts).
+  const perLb = sponge.prices[c.branch] ?? sponge.prices.itahari;
+  const base = perLb * c.weight;
+  const fee = isCustomized(c) ? (FEE[c.branch] ?? FEE.itahari) : 0;
+  return { base, fee, total: base + fee, perLb };
 };
 
 export const defaultConfig = (): CakeConfig => ({
@@ -178,6 +187,7 @@ export const defaultConfig = (): CakeConfig => ({
   toppings: [],
   message: "",
   branch: "itahari",
+  delivery: false,
   date: "",
   time: "",
 });

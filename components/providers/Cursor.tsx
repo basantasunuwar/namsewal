@@ -8,6 +8,9 @@ export default function Cursor() {
   const [enabled, setEnabled] = useState(false);
   const [hover, setHover] = useState(false);
   const [down, setDown] = useState(false);
+  // Over [data-cursor="hide"] the whisk steps aside (e.g. the greeting
+  // button, where it would cover the hands); the normal pointer shows.
+  const [hidden, setHidden] = useState(false);
   const x = useMotionValue(-100);
   const y = useMotionValue(-100);
   const sx = useSpring(x, { stiffness: 600, damping: 40, mass: 0.4 });
@@ -27,6 +30,7 @@ export default function Cursor() {
       setHover(
         !!t?.closest("a, button, [role='button'], label, [data-cursor]"),
       );
+      setHidden(!!t?.closest("[data-cursor='hide']"));
     };
     const d = () => setDown(true);
     const u = () => setDown(false);
@@ -52,7 +56,8 @@ export default function Cursor() {
       <motion.div
         style={{ x: "-50%", y: "-50%" }}
         animate={{
-          scale: down ? 0.8 : hover ? 1.5 : 1,
+          opacity: hidden ? 0 : 1,
+          scale: hidden ? 0.4 : down ? 0.8 : hover ? 1.5 : 1,
           rotate: hover ? [0, 18, -18, 0] : 0,
         }}
         transition={

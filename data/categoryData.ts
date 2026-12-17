@@ -1,3 +1,8 @@
+/**
+ * Menu content (names, descriptions, photos).
+ * PRICES ARE NOT SET HERE: the `price` numbers below are legacy and ignored.
+ * Edit prices in data/prices.ts.
+ */
 export type Categories = {
   id: number;
   name: string;

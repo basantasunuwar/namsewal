@@ -1,19 +1,29 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { DM_Sans, Fraunces } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/ui/Header";
 import Footer from "@/components/ui/Footer";
 import Providers from "@/components/providers/Providers";
 import { branches, SOCIAL } from "@/data/branches";
+import { PRICE_LIST } from "@/data/prices";
+
+// "NRS 30 – 2,200": lowest to highest price on the list, either branch.
+const ALL_PRICES = Object.values(PRICE_LIST).flatMap((l) =>
+  [l, ...Object.values(l.designs ?? {})].flatMap((p) =>
+    [p.itahari, p.kathmandu].filter((n): n is number => n !== undefined),
+  ),
+);
+const PRICE_RANGE = `NRS ${Math.min(...ALL_PRICES)} – ${Math.max(...ALL_PRICES).toLocaleString("en-IN")}`;
 
 const display = Fraunces({
   subsets: ["latin"],
   variable: "--font-display",
-  axes: ["SOFT", "opsz"],
+  axes: ["SOFT", "WONK", "opsz"],
   display: "swap",
 });
-const sans = Inter({
+const sans = DM_Sans({
   subsets: ["latin"],
+  axes: ["opsz"],
   variable: "--font-sans",
   display: "swap",
 });
@@ -28,7 +38,7 @@ export const metadata: Metadata = {
     template: "%s · Namsewal Bakery",
   },
   description:
-    "Freshly baked Black Forest, chocolate, red velvet and designer cakes, cupcakes and pastries. Design your own cake online and order from our Itahari and Kathmandu branches.",
+    "Namsewal is a warm greeting in our mother tongue, and every cake we bake is one. Freshly baked Black Forest, chocolate, red velvet and designer cakes, cupcakes and pastries. Design your own cake online and order from our Itahari and Kathmandu branches.",
   keywords: [
     "bakery Itahari",
     "cake Itahari",
@@ -42,44 +52,53 @@ export const metadata: Metadata = {
     siteName: "Namsewal Bakery",
     locale: "en_NP",
   },
-  icons: {
-    icon: [
-      { url: "/favicons/favicon-32x32.png", sizes: "32x32" },
-      { url: "/favicons/favicon-16x16.png", sizes: "16x16" },
-    ],
-    apple: "/favicons/apple-touch-icon.png",
-  },
+  // Icons come from app/favicon.ico, app/icon.png and app/apple-icon.png
+  // (file conventions override metadata.icons); the manifest is app/manifest.ts.
 };
 
 export const viewport: Viewport = {
   themeColor: "#1A0F0A",
 };
 
-const jsonLd = branches
-  .filter((b) => !b.comingSoon && b.address)
-  .map((b) => ({
-    "@context": "https://schema.org",
-    "@type": "Bakery",
-    name: b.name,
-    image: `${SITE_URL}/assets/logo.jpg`,
-    url: `${SITE_URL}/branches`,
-    telephone: b.phone,
-    email: b.email,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: b.address,
-      addressLocality: b.city,
-      addressCountry: "NP",
+const jsonLd = branches.map((b) => ({
+  "@context": "https://schema.org",
+  "@type": "Bakery",
+  name: b.name,
+  image: `${SITE_URL}/assets/logo.jpg`,
+  url: `${SITE_URL}/branches`,
+  telephone: b.phones[0],
+  email: b.email,
+  address: {
+    "@type": "PostalAddress",
+    ...(b.address && { streetAddress: b.address }),
+    addressLocality: b.city,
+    addressCountry: "NP",
+  },
+  geo: b.geo && {
+    "@type": "GeoCoordinates",
+    latitude: b.geo.lat,
+    longitude: b.geo.lng,
+  },
+  ...(b.hours && {
+    openingHoursSpecification: {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday",
+      ],
+      opens: b.hours.open,
+      closes: b.hours.close,
     },
-    geo: b.geo && {
-      "@type": "GeoCoordinates",
-      latitude: b.geo.lat,
-      longitude: b.geo.lng,
-    },
-    priceRange: "NRS 30 – 2000",
-    servesCuisine: "Bakery",
-    sameAs: [SOCIAL.facebook, SOCIAL.instagram],
-  }));
+  }),
+  priceRange: PRICE_RANGE,
+  servesCuisine: "Bakery",
+  sameAs: [SOCIAL.facebook, SOCIAL.instagram],
+}));
 
 export default function RootLayout({
   children,

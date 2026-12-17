@@ -13,7 +13,9 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import { CUSTOMIZATION_FEE, type Product } from "@/data/catalog";
+import { cn } from "@/lib/utils";
 import { messengerLink, productMessage, whatsappLink } from "@/lib/order";
+import { BranchToggle, Price, branchLabel, useBranch } from "./BranchPrice";
 import { npr } from "@/lib/time";
 import { useScrollLock } from "../providers/Providers";
 
@@ -24,6 +26,7 @@ export type DialogProduct = Pick<
   | "categoryName"
   | "categorySlug"
   | "price"
+  | "prices"
   | "unit"
   | "customizable"
   | "image"
@@ -57,7 +60,11 @@ export default function ProductDialog({
     return () => window.removeEventListener("keydown", key);
   }, [product, onClose, onNext, onPrev]);
 
-  const wa = product ? whatsappLink("itahari", productMessage(product)) : null;
+  const branch = useBranch();
+  const wa = product
+    ? whatsappLink(branch, productMessage(product, branch))
+    : null;
+  const fee = CUSTOMIZATION_FEE[branch];
 
   return (
     <AnimatePresence>
@@ -163,16 +170,43 @@ export default function ProductDialog({
                 )}
               </div>
               <div className="rounded-2xl border border-cream-50/10 p-5">
-                <p className="font-display text-4xl text-caramel-300">
-                  {npr(product.price)}
-                  <span className="ml-2 font-sans text-base text-cream-50/50">
-                    {product.unit === "per_lb" ? "per lb" : "per piece"}
-                  </span>
+                <BranchToggle size="sm" />
+                <p className="mt-4 flex items-baseline gap-2">
+                  <Price
+                    prices={product.prices}
+                    className="font-display text-4xl text-caramel-300"
+                    missingClassName="text-lg text-cream-50/70"
+                  />
+                  {product.prices[branch] !== undefined && (
+                    <span className="text-base text-cream-50/50">
+                      {product.unit === "per_lb" ? "per lb" : "per piece"}
+                    </span>
+                  )}
                 </p>
-                {product.customizable && (
-                  <p className="mt-2 text-sm text-cream-50/60">
-                    + {npr(CUSTOMIZATION_FEE)} for custom messages, colours or
-                    extra decorations. Final price confirmed by the bakery.
+                <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-cream-50/10 text-sm">
+                  {(["itahari", "kathmandu"] as const).map((b) => (
+                    <div
+                      key={b}
+                      className={cn(
+                        "bg-cocoa-950 px-4 py-2.5 transition-colors",
+                        b === branch && "bg-caramel-400/10",
+                      )}
+                    >
+                      <dt className="text-xs text-cream-50/50">
+                        {branchLabel(b)}
+                      </dt>
+                      <dd className="font-semibold tabular-nums">
+                        {product.prices[b] !== undefined
+                          ? npr(product.prices[b]!)
+                          : "Ask the branch"}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                {product.customizable && fee !== undefined && (
+                  <p className="mt-3 text-sm text-cream-50/60">
+                    + {npr(fee)} for custom messages, colours or extra
+                    decorations. Final price confirmed by the bakery.
                   </p>
                 )}
               </div>

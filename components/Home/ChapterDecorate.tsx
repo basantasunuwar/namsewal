@@ -1,148 +1,17 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useRef, useState } from "react";
-import { IconArrowLeft, IconArrowRight } from "@tabler/icons-react";
-import type { Category, Product } from "@/data/catalog";
-import { haptic, sfx } from "@/lib/fx";
+import { useRef, useState } from "react";
+import type { Category } from "@/data/catalog";
 import { PipingLine } from "../illustrations";
 import { RevealText } from "../ui/motion";
+import FeaturedCarousel, { type FeaturedItem } from "./FeaturedCarousel";
+
+export type { FeaturedItem };
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
-
-export type FeaturedItem = Pick<
-  Product,
-  "id" | "name" | "categoryName" | "categorySlug" | "price" | "unit" | "image"
-> & {
-  sponge: string;
-};
-
-function FeaturedCarousel({ items }: { items: FeaturedItem[] }) {
-  const [active, setActive] = useState(Math.min(2, items.length - 1));
-  const go = useCallback(
-    (d: number) => {
-      setActive((a) => (a + d + items.length) % items.length);
-      sfx("tick");
-      haptic(8);
-    },
-    [items.length],
-  );
-  const cur = items[active];
-
-  return (
-    <div
-      role="region"
-      aria-roledescription="carousel"
-      aria-label="Featured cakes"
-      className="relative rounded-3xl"
-    >
-      <motion.div
-        className="relative h-[58svh] max-h-[620px] min-h-[380px] touch-pan-y select-none"
-        drag="x"
-        dragConstraints={{ left: 0, right: 0 }}
-        dragElastic={0.18}
-        onDragEnd={(_, info) => {
-          if (info.offset.x < -60 || info.velocity.x < -400) go(1);
-          else if (info.offset.x > 60 || info.velocity.x > 400) go(-1);
-        }}
-      >
-        {items.map((p, i) => {
-          let d = i - active;
-          if (d > items.length / 2) d -= items.length;
-          if (d < -items.length / 2) d += items.length;
-          const abs = Math.abs(d);
-          return (
-            <div
-              key={p.id}
-              className="pointer-events-none absolute inset-0 flex items-center justify-center"
-              style={{ zIndex: 10 - abs }}
-            >
-              <motion.button
-                type="button"
-                aria-label={`${p.name}${d === 0 ? " (current)" : ""}`}
-                aria-hidden={abs > 2}
-                tabIndex={-1}
-                onClick={() => d !== 0 && go(d)}
-                className="pointer-events-auto relative aspect-[4/5] h-full overflow-hidden rounded-[2rem] bg-cocoa-900 shadow-2xl shadow-black/60"
-                animate={{
-                  x: `${d * 72}%`,
-                  scale: d === 0 ? 1 : 0.74,
-                  rotateY: d * -14,
-                  opacity: abs > 2 ? 0 : d === 0 ? 1 : 0.55,
-                  filter: `blur(${abs * 2.5}px)`,
-                }}
-                transition={{ type: "spring", stiffness: 170, damping: 24 }}
-                style={{ transformPerspective: 1200 }}
-              >
-                <Image
-                  src={p.image.src}
-                  alt={p.image.alt}
-                  fill
-                  sizes="(min-width:1024px) 480px, 80vw"
-                  placeholder={p.image.blur ? "blur" : "empty"}
-                  blurDataURL={p.image.blur}
-                  className="pointer-events-none object-cover"
-                  draggable={false}
-                />
-                <span className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-              </motion.button>
-            </div>
-          );
-        })}
-      </motion.div>
-
-      <div className="mt-8 flex flex-col items-center gap-6 sm:flex-row sm:justify-between">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={cur.id}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -16 }}
-            transition={{ duration: 0.4, ease: EASE }}
-            className="text-center sm:text-left"
-            aria-live="polite"
-          >
-            <p className="eyebrow">{cur.categoryName}</p>
-            <p className="mt-1 font-display text-3xl">{cur.name}</p>
-            <p className="mt-1 text-cream-50/60">
-              NRS {cur.price} {cur.unit === "per_lb" ? "per lb" : "per piece"}
-            </p>
-          </motion.div>
-        </AnimatePresence>
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => go(-1)}
-            aria-label="Previous cake"
-            className="grid size-12 place-items-center rounded-full border border-cream-50/20 transition-colors hover:bg-cream-50 hover:text-cocoa-950"
-          >
-            <IconArrowLeft size={20} />
-          </button>
-          <span className="w-16 text-center text-sm tabular-nums text-cream-50/60">
-            {String(active + 1).padStart(2, "0")} /{" "}
-            {String(items.length).padStart(2, "0")}
-          </span>
-          <button
-            type="button"
-            onClick={() => go(1)}
-            aria-label="Next cake"
-            className="grid size-12 place-items-center rounded-full border border-cream-50/20 transition-colors hover:bg-cream-50 hover:text-cocoa-950"
-          >
-            <IconArrowRight size={20} />
-          </button>
-          <Link
-            href={`/build?sponge=${cur.sponge}`}
-            className="btn-primary ml-2"
-          >
-            Customise this
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 /** Drag the knife across the photo to reveal what's inside. */
 export function SliceReveal({

@@ -44,3 +44,12 @@ export const formatHours = (h: Hours) => {
 };
 
 export const npr = (n: number) => `NRS ${n.toLocaleString("en-IN")}`;
+
+/** English time-of-day greeting for the current Nepal time. */
+export function timeGreeting(now = new Date()) {
+  const h = nepalNow(now).hours;
+  if (h >= 5 && h < 12) return "Good morning";
+  if (h >= 12 && h < 17) return "Good afternoon";
+  if (h >= 17 && h < 22) return "Good evening";
+  return "Up late? Good night";
+}

@@ -11,6 +11,11 @@ const Cake3D = dynamic(() => import("../three/Cake3D"), {
   loading: () => <Loader />,
 });
 
+const HeroCake3D = dynamic(() => import("../three/HeroCake3D"), {
+  ssr: false,
+  loading: () => <Loader />,
+});
+
 function Loader() {
   return (
     <div className="flex size-full items-center justify-center" role="status">
@@ -27,8 +32,9 @@ function Loader() {
 export default function CakeStage({
   className,
   force2D = false,
+  showpiece = false,
   ...props
-}: Cake3DProps & { force2D?: boolean }) {
+}: Cake3DProps & { force2D?: boolean; showpiece?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const can3D = useCan3D();
   const reduce = useReducedMotion();
@@ -39,6 +45,8 @@ export default function CakeStage({
     <div ref={ref} className={className}>
       {can3D === null ? (
         <Loader />
+      ) : use3D && showpiece ? (
+        <HeroCake3D active={visible} className="!size-full" />
       ) : use3D ? (
         <Cake3D {...props} active={visible} className="!size-full" />
       ) : (

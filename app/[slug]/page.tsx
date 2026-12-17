@@ -4,6 +4,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { IconArrowRight, IconSparkles } from "@tabler/icons-react";
 import { SliceReveal } from "@/components/Home/ChapterDecorate";
+import {
+  BranchToggle,
+  FromPrice,
+  Price,
+} from "@/components/product/BranchPrice";
 import CategoryVisit from "@/components/product/CategoryVisit";
 import ProductGrid from "@/components/product/ProductGrid";
 import PageHero from "@/components/ui/PageHero";
@@ -48,15 +53,17 @@ export default function CategoryPage({ params }: Props) {
         title={c.name}
         intro={c.short}
         image={c.hero}
+        credit={c.credit}
       >
         <div className="flex flex-wrap items-center gap-4">
           <p className="rounded-full border border-cream-50/20 bg-cocoa-950/50 px-5 py-3 backdrop-blur">
-            from{" "}
-            <span className="font-display text-2xl text-caramel-300">
-              NRS {c.price}
-            </span>{" "}
-            <span className="text-cream-50/60">{unit}</span>
+            <FromPrice
+              prices={c.prices}
+              unit={unit}
+              priceClassName="font-display text-2xl text-caramel-300"
+            />
           </p>
+          <BranchToggle className="rounded-full bg-cocoa-950/50 py-1 pl-4 pr-1 backdrop-blur" />
           <Link href={`/build?sponge=${c.sponge}`} className="btn-primary">
             <IconSparkles size={18} /> Make one like this
           </Link>
@@ -77,7 +84,12 @@ export default function CategoryPage({ params }: Props) {
           <dl className="mt-8 grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
             <div className="rounded-2xl border border-cream-50/10 p-4">
               <dt className="text-cream-50/50">Price</dt>
-              <dd className="mt-1 font-display text-2xl">NRS {c.price}</dd>
+              <dd className="mt-1 font-display text-2xl">
+                <Price
+                  prices={c.prices}
+                  missingClassName="font-sans text-base text-cream-50/70"
+                />
+              </dd>
             </div>
             <div className="rounded-2xl border border-cream-50/10 p-4">
               <dt className="text-cream-50/50">Sold</dt>
@@ -87,7 +99,7 @@ export default function CategoryPage({ params }: Props) {
               <div className="rounded-2xl border border-cream-50/10 p-4">
                 <dt className="text-cream-50/50">Customisation</dt>
                 <dd className="mt-1 font-display text-2xl">
-                  +NRS {CUSTOMIZATION_FEE}
+                  +<Price prices={CUSTOMIZATION_FEE} />
                 </dd>
               </div>
             )}
@@ -145,7 +157,7 @@ export default function CategoryPage({ params }: Props) {
                         <div>
                           <p className="font-display text-2xl">{p.name}</p>
                           <p className="text-sm text-cream-50/60">
-                            from NRS {p.price}
+                            <FromPrice prices={p.prices} unitClassName="" />
                           </p>
                         </div>
                         <IconArrowRight className="transition-transform group-hover:translate-x-1" />

@@ -1,8 +1,10 @@
 // Server-side catalogue built from categoryData.ts + generated image metadata.
 // Import only from server components; pass the plain objects to clients.
 
+import { PRICE_LIST, priceOfDesign, type BranchPrice } from "./prices";
 import { categories } from "./categoryData";
 import imageMeta from "./imageMeta.json";
+import { STOCK, type Credit } from "./stock";
 
 export type Unit = "per_lb" | "per_piece";
 
@@ -19,7 +21,10 @@ export type Product = {
   name: string;
   categorySlug: string;
   categoryName: string;
+  /** Itahari price (the lowest), used for sorting and "from" prices. */
   price: number;
+  /** Price at each branch, from data/prices.ts. */
+  prices: BranchPrice;
   unit: Unit;
   customizable: boolean;
   image: Img;
@@ -29,10 +34,13 @@ export type Category = {
   slug: string;
   name: string;
   price: number;
+  prices: BranchPrice;
   unit: Unit;
   short: string;
   description: string;
   hero: Img;
+  /** Set when the hero is licensed cover photography rather than our own photo. */
+  credit?: Credit;
   /** Illustrative "what's inside" layers, top to bottom. */
   layers: { label: string; color: string }[];
   accent: string;
@@ -46,8 +54,6 @@ const meta = imageMeta as Record<
   string,
   { w: number; h: number; blur: string; poster?: boolean }
 >;
-
-const PER_PIECE = new Set(["cup-cakes", "pastries"]);
 
 /** Promo posters contain text and borders: never use them as hero imagery. */
 const isPoster = (src: string) =>
@@ -175,7 +181,9 @@ const img = (src: string, alt: string): Img => {
 const pad = (n: number) => String(n).padStart(2, "0");
 
 export const catalog: Category[] = categories.map((c) => {
-  const unit: Unit = PER_PIECE.has(c.slug) ? "per_piece" : "per_lb";
+  const unit: Unit =
+    PRICE_LIST[c.slug]?.per === "piece" ? "per_piece" : "per_lb";
+  const catPrices = priceOfDesign(c.slug);
   const extra = EXTRAS[c.slug];
   const kind = /cake/i.test(c.name) ? c.name : `${c.name} cake`;
 
@@ -184,7 +192,8 @@ export const catalog: Category[] = categories.map((c) => {
     name: `${c.name} · Design ${pad(i + 1)}`,
     categorySlug: c.slug,
     categoryName: c.name,
-    price: cake.price,
+    price: priceOfDesign(c.slug, i + 1).itahari,
+    prices: priceOfDesign(c.slug, i + 1),
     unit,
     customizable: unit === "per_lb",
     image: img(cake.image, `${kind}, design ${i + 1}, from Namsewal Bakery`),
@@ -194,16 +203,19 @@ export const catalog: Category[] = categories.map((c) => {
   const candidates = [c.image, ...(c.cakes ?? []).map((k) => k.image)]
     .filter((s) => !isPoster(s))
     .sort((a, b) => (meta[b]?.w ?? 0) - (meta[a]?.w ?? 0));
-  const heroSrc = extra?.hero ?? candidates[0] ?? c.image;
+  const stock = STOCK[c.slug];
+  const heroSrc = stock?.src ?? extra?.hero ?? candidates[0] ?? c.image;
 
   return {
     slug: c.slug,
     name: c.name,
-    price: c.price,
+    price: catPrices.itahari,
+    prices: catPrices,
     unit,
     short: c.metadescription,
     description: c.description ?? c.metadescription,
-    hero: img(heroSrc, `${kind} from Namsewal Bakery`),
+    hero: img(heroSrc, stock ? kind : `${kind} from Namsewal Bakery`),
+    credit: stock?.credit,
     layers: extra?.layers ?? [],
     accent: extra?.accent ?? "#D4A373",
     sponge: extra?.sponge ?? "vanilla",
@@ -240,4 +252,4 @@ export const galleryImages = (minWidth = 800, limit = 14): Img[] => {
 
 export const unitLabel = (u: Unit) => (u === "per_lb" ? "per lb" : "per piece");
 
-export const CUSTOMIZATION_FEE = 300;
+export { CUSTOMIZATION_FEE } from "./prices";

@@ -16,12 +16,15 @@ export default function PageHero({
   title,
   intro,
   image,
+  credit,
   children,
 }: {
   eyebrow: string;
   title: string;
   intro?: string;
   image?: Img;
+  /** Photographer credit for licensed cover photos. */
+  credit?: { name: string; url: string };
   children?: React.ReactNode;
 }) {
   const ref = useRef<HTMLElement>(null);
@@ -120,7 +123,7 @@ export default function PageHero({
           text={title}
           immediate
           delay={0.35}
-          className="mt-4 max-w-5xl font-display text-fluid-hero font-light"
+          className="mt-4 max-w-5xl font-display text-fluid-hero"
         />
         {intro && (
           <motion.p
@@ -143,6 +146,16 @@ export default function PageHero({
           </motion.div>
         )}
       </motion.div>
+      {credit && (
+        <a
+          href={credit.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="absolute bottom-4 right-5 z-10 rounded-full bg-cocoa-950/50 px-3 py-1 text-[11px] text-cream-50/55 backdrop-blur transition-colors hover:text-cream-50"
+        >
+          Photo: {credit.name} / Pexels
+        </a>
+      )}
     </section>
   );
 }

@@ -14,8 +14,10 @@ import {
 } from "@tabler/icons-react";
 import type { Achievement, IconName } from "@/data/achievements";
 import { cn } from "@/lib/utils";
+import { JoinedHandsIcon } from "./JoinedHands";
 
 const ICONS: Record<IconName, typeof IconEgg> = {
+  namaste: JoinedHandsIcon as unknown as typeof IconEgg,
   egg: IconEgg,
   bowl: IconBowlSpoon,
   cherry: CherryIcon as unknown as typeof IconEgg,

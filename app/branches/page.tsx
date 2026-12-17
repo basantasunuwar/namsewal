@@ -5,6 +5,7 @@ import {
   IconBrandMessenger,
 } from "@tabler/icons-react";
 import BranchCard from "@/components/branches/BranchCard";
+import GoogleReviews from "@/components/reviews/GoogleReviews";
 import PageHero from "@/components/ui/PageHero";
 import { FadeIn } from "@/components/ui/motion";
 import { branches, SOCIAL } from "@/data/branches";
@@ -28,6 +29,7 @@ export default function BranchesPage() {
           <BranchCard key={b.id} branch={b} index={i} showMap />
         ))}
       </section>
+      <GoogleReviews className="border-t border-cream-50/10" />
       <section className="border-t border-cream-50/10 bg-cocoa-900 py-24">
         <FadeIn className="container-x flex flex-col items-center gap-8 text-center">
           <p className="eyebrow">Prefer to message?</p>

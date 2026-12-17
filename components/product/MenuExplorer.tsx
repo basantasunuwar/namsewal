@@ -4,6 +4,7 @@ import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import { useDeferredValue, useMemo, useState } from "react";
 import { IconSearch, IconX } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
+import { BranchToggle, useBranch } from "./BranchPrice";
 import ProductCard from "./ProductCard";
 import ProductDialog, { type DialogProduct } from "./ProductDialog";
 
@@ -40,22 +41,28 @@ export default function MenuExplorer({
   const [sort, setSort] = useState("featured");
   const [open, setOpen] = useState<DialogProduct | null>(null);
   const query = useDeferredValue(q.trim().toLowerCase());
+  const branch = useBranch();
 
   const list = useMemo(() => {
+    // Filter and sort by the selected branch's price; items without a price
+    // there yet only show under "Any price" and sort last.
+    const priceAt = (p: DialogProduct) => p.prices[branch];
     const test = PRICES.find((p) => p.id === price)!.test;
     const out = products.filter(
       (p) =>
         (cat === "all" || p.categorySlug === cat) &&
         (unit === "all" || p.unit === unit) &&
-        test(p.price) &&
+        (price === "any" || (priceAt(p) !== undefined && test(priceAt(p)!))) &&
         (!query ||
           p.name.toLowerCase().includes(query) ||
           p.categoryName.toLowerCase().includes(query)),
     );
-    if (sort === "asc") out.sort((a, b) => a.price - b.price);
-    if (sort === "desc") out.sort((a, b) => b.price - a.price);
+    const key = (p: DialogProduct, dir: 1 | -1) =>
+      priceAt(p) ?? (dir === 1 ? Infinity : -Infinity);
+    if (sort === "asc") out.sort((a, b) => key(a, 1) - key(b, 1));
+    if (sort === "desc") out.sort((a, b) => key(b, -1) - key(a, -1));
     return out;
-  }, [products, cat, unit, price, sort, query]);
+  }, [products, cat, unit, price, sort, query, branch]);
 
   const tabs = [{ slug: "all", name: "All" }, ...categories];
   const filtered =
@@ -115,6 +122,7 @@ export default function MenuExplorer({
             />
           </label>
           <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1">
+            <BranchToggle label={false} className="shrink-0" />
             <select
               aria-label="Unit"
               value={unit}

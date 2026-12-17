@@ -43,9 +43,18 @@ const config: Config = {
         script: ["herofont", "var(--font-display)", "serif"],
       },
       fontSize: {
-        "fluid-hero": ["clamp(3.5rem, 11vw, 10rem)", { lineHeight: "0.9" }],
-        "fluid-xl": ["clamp(2.5rem, 6vw, 5.5rem)", { lineHeight: "0.95" }],
-        "fluid-lg": ["clamp(1.75rem, 3.5vw, 3rem)", { lineHeight: "1.05" }],
+        "fluid-hero": [
+          "clamp(3.25rem, 9.5vw, 8.75rem)",
+          { lineHeight: "0.95", letterSpacing: "-0.03em" },
+        ],
+        "fluid-xl": [
+          "clamp(2.25rem, 5.2vw, 4.75rem)",
+          { lineHeight: "1", letterSpacing: "-0.025em" },
+        ],
+        "fluid-lg": [
+          "clamp(1.6rem, 3vw, 2.6rem)",
+          { lineHeight: "1.1", letterSpacing: "-0.015em" },
+        ],
       },
       transitionTimingFunction: {
         "out-expo": "cubic-bezier(0.22, 1, 0.36, 1)",
@@ -72,7 +81,7 @@ const config: Config = {
         marquee: "marquee 40s linear infinite",
         flicker: "flicker 1.6s ease-in-out infinite",
         // Hides the preloader even if JavaScript never runs.
-        "fail-safe-out": "fail-safe-out 0.6s ease 3.2s forwards",
+        "fail-safe-out": "fail-safe-out 0.6s ease 3.6s forwards",
       },
     },
   },

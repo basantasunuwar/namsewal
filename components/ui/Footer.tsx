@@ -5,7 +5,8 @@ import {
   IconMail,
   IconPhone,
 } from "@tabler/icons-react";
-import { branches, SOCIAL } from "@/data/branches";
+import { branches, SOCIAL, telHref } from "@/data/branches";
+import { formatHours } from "@/lib/time";
 import { catalog } from "@/data/catalog";
 
 export default function Footer() {
@@ -92,32 +93,33 @@ export default function Footer() {
             {branches.map((b) => (
               <li key={b.id}>
                 <p className="font-semibold text-cream-50">{b.city}</p>
-                {b.comingSoon ? (
-                  <p>Details coming soon</p>
-                ) : (
-                  <>
-                    <p>{b.address}</p>
-                    {b.phone && (
-                      <a
-                        href={`tel:${b.phone.replace(/[^+\d]/g, "")}`}
-                        className="mt-1 flex items-center gap-2 hover:text-cream-50"
-                      >
-                        <IconPhone size={14} /> {b.phone}
-                      </a>
-                    )}
-                    {b.email && (
-                      <a
-                        href={`mailto:${b.email}`}
-                        className="flex items-center gap-2 hover:text-cream-50"
-                      >
-                        <IconMail size={14} /> {b.email}
-                      </a>
-                    )}
-                  </>
-                )}
+                {b.address && <p>{b.address}</p>}
+                {b.phones.map((p) => (
+                  <a
+                    key={p}
+                    href={telHref(p)}
+                    className="mt-1 flex items-center gap-2 hover:text-cream-50"
+                  >
+                    <IconPhone size={14} /> {p}
+                  </a>
+                ))}
               </li>
             ))}
           </ul>
+          <div className="mt-5 space-y-1 text-sm text-cream-50/70">
+            {branches[0].hours && (
+              <p>Open every day, {formatHours(branches[0].hours)}</p>
+            )}
+            <p>Home delivery from both branches</p>
+            {branches[0].email && (
+              <a
+                href={`mailto:${branches[0].email}`}
+                className="flex items-center gap-2 hover:text-cream-50"
+              >
+                <IconMail size={14} /> {branches[0].email}
+              </a>
+            )}
+          </div>
         </div>
       </div>
 
@@ -131,8 +133,18 @@ export default function Footer() {
       <div className="container-x flex flex-col items-center justify-between gap-2 border-t border-cream-50/10 py-6 text-xs text-cream-50/50 sm:flex-row">
         <p>
           © {new Date().getFullYear()} Namsewal Bakery. All rights reserved.
+          Collection cover photos from{" "}
+          <a
+            href="https://www.pexels.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline-offset-2 hover:text-cream-50 hover:underline"
+          >
+            Pexels
+          </a>
+          .
         </p>
-        <p>Baked fresh daily in Itahari & Kathmandu</p>
+        <p>Namsewal. Thank you for visiting, come back soon.</p>
       </div>
     </footer>
   );

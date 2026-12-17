@@ -1,14 +1,20 @@
 "use client";
 
+import type { BranchPrice } from "@/data/prices";
+import { FromPrice } from "../product/BranchPrice";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
 import Link from "next/link";
-import { useRef } from "react";
-import { IconArrowUpRight } from "@tabler/icons-react";
+import { useCallback, useEffect, useRef } from "react";
+import {
+  IconArrowLeft,
+  IconArrowRight,
+  IconArrowUpRight,
+} from "@tabler/icons-react";
 import type { Img, Unit } from "@/data/catalog";
-import { TiltCard } from "../ui/motion";
+import { ScrubText, TiltCard } from "../ui/motion";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -16,10 +22,12 @@ export type CategoryCardData = {
   slug: string;
   name: string;
   price: number;
+  prices: BranchPrice;
   unit: Unit;
   short: string;
   hero: Img;
   count: number;
+  accent: string;
 };
 
 function Oven() {
@@ -90,12 +98,12 @@ function Oven() {
           <p className="eyebrow">Chapter 03 · Bake</p>
           <h2 id="ch3-title" className="mt-4 font-display text-fluid-xl">
             Into the oven, <br />
-            <em className="text-caramel-300">until it rises.</em>
+            <em className="text-shine text-caramel-300">until it rises.</em>
           </h2>
-          <p className="mt-6 max-w-md text-lg text-cream-50/70">
-            Low and slow at 180°C. Our sponges bake until golden, springy and
-            perfectly level, ready for cream, fruit and chocolate.
-          </p>
+          <ScrubText
+            className="mt-6 max-w-md text-lg text-cream-50/70"
+            text="Low and slow at 180°C. Our sponges bake until golden, springy and perfectly level, ready for cream, fruit and chocolate."
+          />
         </div>
 
         <div className="relative mx-auto w-full max-w-[460px]">
@@ -153,19 +161,123 @@ function Oven() {
   );
 }
 
+function CategoryCard({ c, i }: { c: CategoryCardData; i: number }) {
+  return (
+    <Link
+      href={`/${c.slug}`}
+      data-card
+      className="group/card relative block w-[80vw] shrink-0 snap-center outline-none sm:w-[46vw] md:w-[34vw] lg:w-[26vw]"
+      aria-label={`${c.name}: ${c.count} designs`}
+    >
+      {/* accent glow behind the card */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-6 -bottom-4 top-1/2 rounded-full opacity-0 blur-2xl transition-opacity duration-700 group-hover/card:opacity-70 group-focus-visible/card:opacity-70"
+        style={{ background: c.accent }}
+      />
+      <div data-scale className="will-change-transform">
+        <div className="transition-transform duration-500 ease-out-expo group-hover/card:-translate-y-2">
+          <TiltCard
+            max={7}
+            className="overflow-hidden rounded-[1.75rem] border border-cream-50/10 bg-cocoa-900 shadow-xl shadow-black/40 transition-[border-color] duration-500 group-hover/card:border-cream-50/25 group-focus-visible/card:ring-2 group-focus-visible/card:ring-caramel-400"
+          >
+            <div className="relative aspect-[4/5] overflow-hidden">
+              <div data-par className="absolute inset-x-[-8%] inset-y-0">
+                <Image
+                  src={c.hero.src}
+                  alt={c.hero.alt}
+                  fill
+                  sizes="(min-width:1024px) 30vw, (min-width:768px) 38vw, 86vw"
+                  placeholder={c.hero.blur ? "blur" : "empty"}
+                  blurDataURL={c.hero.blur}
+                  className="object-cover transition-transform duration-[1.2s] ease-out-expo group-hover/card:scale-110"
+                />
+              </div>
+              <div className="absolute inset-0 bg-gradient-to-t from-cocoa-950 via-cocoa-950/20 to-transparent transition-opacity duration-500 group-hover/card:opacity-90" />
+              {/* light sweep */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 left-[-60%] w-1/2 skew-x-[-20deg] bg-gradient-to-r from-transparent via-cream-50/20 to-transparent transition-transform duration-[1.1s] ease-out-expo group-hover/card:translate-x-[420%]"
+              />
+
+              <span className="absolute left-5 top-5 font-display text-sm text-cream-50/70">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span className="absolute right-4 top-4 rounded-full bg-cocoa-950/50 px-3 py-1.5 text-xs backdrop-blur-md">
+                <span className="text-cream-50/60">
+                  <FromPrice
+                    prices={c.prices}
+                    unit={c.unit === "per_lb" ? "/ lb" : "/ pc"}
+                    priceClassName="font-semibold text-caramel-300"
+                  />
+                </span>
+              </span>
+
+              <div className="absolute inset-x-0 bottom-0 p-6 [transform:translateZ(40px)]">
+                <p className="font-display text-3xl leading-tight transition-transform duration-500 group-hover/card:-translate-y-1">
+                  {c.name}
+                </p>
+                <p className="mt-1 line-clamp-2 text-sm text-cream-50/65">
+                  {c.short}
+                </p>
+                <div className="mt-4 flex items-center justify-between gap-3">
+                  <span className="rounded-full border border-cream-50/15 px-3 py-1 text-xs text-cream-50/70">
+                    {c.count} designs
+                  </span>
+                  <span className="flex items-center gap-1.5 rounded-full bg-caramel-400 py-2 pl-3 pr-2.5 text-sm font-semibold text-cocoa-950 transition-all duration-500 md:bg-cream-50/10 md:pl-2.5 md:text-cream-50 md:backdrop-blur md:group-hover/card:bg-caramel-400 md:group-hover/card:pl-3 md:group-hover/card:text-cocoa-950">
+                    <span className="max-w-24 overflow-hidden whitespace-nowrap transition-all duration-500 md:max-w-0 md:group-hover/card:max-w-24">
+                      Explore
+                    </span>
+                    <IconArrowUpRight
+                      size={18}
+                      className="transition-transform duration-500 group-hover/card:rotate-45"
+                    />
+                  </span>
+                </div>
+              </div>
+            </div>
+          </TiltCard>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
 function Strip({ categories }: { categories: CategoryCardData[] }) {
   const root = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const counter = useRef<HTMLSpanElement>(null);
+  const n = categories.length;
 
+  const setProgress = useCallback(
+    (p: number) => {
+      if (bar.current)
+        bar.current.style.transform = `scaleX(${Math.max(0.04, p)})`;
+      if (counter.current)
+        counter.current.textContent = String(
+          Math.min(n, Math.round(p * (n - 1)) + 1),
+        ).padStart(2, "0");
+    },
+    [n],
+  );
+
+  // Desktop: pinned horizontal scroll with velocity lean and image parallax.
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add(
         "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
         () => {
+          const cards = gsap.utils.toArray<HTMLElement>("[data-scale]");
+          const lean = gsap.quickTo(cards, "skewX", {
+            duration: 0.6,
+            ease: "power3",
+          });
+          const settle = gsap.delayedCall(0.12, () => lean(0)).pause();
           const distance = () =>
             track.current!.scrollWidth - window.innerWidth + 48;
-          gsap.to(track.current, {
+          const tween = gsap.to(track.current, {
             x: () => -distance(),
             ease: "none",
             scrollTrigger: {
@@ -173,16 +285,86 @@ function Strip({ categories }: { categories: CategoryCardData[] }) {
               start: "top top",
               end: () => `+=${distance()}`,
               pin: true,
-              scrub: 0.8,
+              scrub: 1,
               invalidateOnRefresh: true,
+              onUpdate: (self) => {
+                setProgress(self.progress);
+                lean(gsap.utils.clamp(-5, 5, self.getVelocity() / -350));
+                settle.restart(true);
+              },
             },
           });
+          gsap.utils.toArray<HTMLElement>("[data-par]").forEach((el) => {
+            gsap.fromTo(
+              el,
+              { xPercent: 5 },
+              {
+                xPercent: -5,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: el,
+                  containerAnimation: tween,
+                  start: "left right",
+                  end: "right left",
+                  scrub: true,
+                },
+              },
+            );
+          });
+          return () => gsap.set(cards, { skewX: 0 });
         },
       );
       return () => mm.revert();
     },
     { scope: root },
   );
+
+  // Mobile: native swipe + scroll-driven scale/parallax of each card.
+  const onScroll = useCallback(() => {
+    const el = track.current;
+    if (!el || window.matchMedia("(min-width: 768px)").matches) return;
+    const mid = el.scrollLeft + el.clientWidth / 2;
+    el.querySelectorAll<HTMLElement>("[data-card]").forEach((card) => {
+      const d =
+        (card.offsetLeft + card.offsetWidth / 2 - mid) / card.offsetWidth;
+      const a = Math.min(Math.abs(d), 1);
+      const s = card.querySelector<HTMLElement>("[data-scale]");
+      const par = card.querySelector<HTMLElement>("[data-par]");
+      if (s) {
+        s.style.transform = `scale(${1 - a * 0.07})`;
+        s.style.opacity = String(1 - a * 0.35);
+      }
+      if (par)
+        par.style.transform = `translateX(${Math.max(-1, Math.min(1, d)) * -6}%)`;
+    });
+    const max = el.scrollWidth - el.clientWidth;
+    setProgress(max > 0 ? el.scrollLeft / max : 0);
+  }, [setProgress]);
+
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    let raf = 0;
+    const handler = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(onScroll);
+    };
+    handler();
+    el.addEventListener("scroll", handler, { passive: true });
+    window.addEventListener("resize", handler);
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener("scroll", handler);
+      window.removeEventListener("resize", handler);
+    };
+  }, [onScroll]);
+
+  const nudge = (dir: number) => {
+    const el = track.current;
+    const card = el?.querySelector<HTMLElement>("[data-card]");
+    if (!el || !card) return;
+    el.scrollBy({ left: dir * (card.offsetWidth + 24), behavior: "smooth" });
+  };
 
   return (
     <div
@@ -202,54 +384,49 @@ function Strip({ categories }: { categories: CategoryCardData[] }) {
       </div>
       <div
         ref={track}
-        className="no-scrollbar flex snap-x snap-mandatory gap-6 overflow-x-auto px-5 sm:px-8 md:overflow-visible md:pl-[max(3rem,calc((100vw-1400px)/2+3rem))]"
+        className="no-scrollbar flex snap-x snap-mandatory gap-6 overflow-x-auto overscroll-x-contain scroll-smooth px-[10vw] py-6 sm:px-8 md:overflow-visible md:py-4 md:pl-[max(3rem,calc((100vw-1400px)/2+3rem))]"
       >
         {categories.map((c, i) => (
-          <Link
-            key={c.slug}
-            href={`/${c.slug}`}
-            className="w-[78vw] shrink-0 snap-center sm:w-[46vw] md:w-[34vw] lg:w-[26vw]"
-          >
-            <TiltCard className="overflow-hidden rounded-3xl bg-cocoa-900">
-              <div className="relative aspect-[4/5] overflow-hidden">
-                <Image
-                  src={c.hero.src}
-                  alt={c.hero.alt}
-                  fill
-                  sizes="(min-width:1024px) 26vw, (min-width:768px) 34vw, 78vw"
-                  placeholder={c.hero.blur ? "blur" : "empty"}
-                  blurDataURL={c.hero.blur}
-                  className="object-cover transition-transform duration-700 ease-out-expo group-hover:scale-110"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-cocoa-950 via-cocoa-950/10 to-transparent" />
-                <span className="absolute left-5 top-5 font-display text-sm text-cream-50/70">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span className="absolute right-5 top-5 grid size-10 place-items-center rounded-full bg-cream-50/10 backdrop-blur transition-all duration-500 group-hover:rotate-45 group-hover:bg-caramel-400 group-hover:text-cocoa-950">
-                  <IconArrowUpRight size={18} />
-                </span>
-                <div className="absolute inset-x-0 bottom-0 p-6 [transform:translateZ(40px)]">
-                  <p className="font-display text-3xl">{c.name}</p>
-                  <p className="mt-1 line-clamp-2 text-sm text-cream-50/60">
-                    {c.short}
-                  </p>
-                  <p className="mt-3 text-sm">
-                    <span className="text-cream-50/50">from</span>{" "}
-                    <span className="font-semibold text-caramel-300">
-                      NRS {c.price}
-                    </span>{" "}
-                    <span className="text-cream-50/50">
-                      {c.unit === "per_lb" ? "/ lb" : "/ piece"}
-                    </span>
-                    <span className="ml-2 text-cream-50/40">
-                      · {c.count} designs
-                    </span>
-                  </p>
-                </div>
-              </div>
-            </TiltCard>
-          </Link>
+          <CategoryCard key={c.slug} c={c} i={i} />
         ))}
+      </div>
+
+      <div className="container-x mt-8 flex items-center gap-5">
+        <span className="font-display text-sm tabular-nums text-cream-50/70">
+          <span ref={counter}>01</span>
+          <span className="text-cream-50/35">
+            {" "}
+            / {String(n).padStart(2, "0")}
+          </span>
+        </span>
+        <div className="h-0.5 flex-1 overflow-hidden rounded-full bg-cream-50/10 md:max-w-sm">
+          <div
+            ref={bar}
+            className="h-full origin-left bg-caramel-400 transition-transform duration-150"
+            style={{ transform: "scaleX(0.04)" }}
+          />
+        </div>
+        <div className="flex gap-2 md:hidden">
+          <button
+            type="button"
+            onClick={() => nudge(-1)}
+            aria-label="Previous collection"
+            className="grid size-10 place-items-center rounded-full border border-cream-50/20 active:scale-90"
+          >
+            <IconArrowLeft size={18} />
+          </button>
+          <button
+            type="button"
+            onClick={() => nudge(1)}
+            aria-label="Next collection"
+            className="grid size-10 place-items-center rounded-full border border-cream-50/20 active:scale-90"
+          >
+            <IconArrowRight size={18} />
+          </button>
+        </div>
+        <span className="hidden text-xs uppercase tracking-[0.25em] text-cream-50/40 md:block">
+          Keep scrolling
+        </span>
       </div>
     </div>
   );

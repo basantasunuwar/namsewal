@@ -21,12 +21,17 @@ export function whatsappLink(branchId: BranchId, text: string) {
 export const messengerLink = () => SOCIAL.messenger;
 
 export function productMessage(
-  p: Pick<Product, "name" | "price" | "unit" | "id">,
+  p: Pick<Product, "name" | "prices" | "unit" | "id">,
+  branch: BranchId = "itahari",
 ) {
+  const b = getBranch(branch);
+  const price = p.prices[branch];
   return [
-    "Hi Namsewal Bakery! I'd like to order:",
+    `Hi Namsewal Bakery ${b.city}! I'd like to order:`,
     `• ${p.name} (ref ${p.id})`,
-    `• Listed at ${npr(p.price)} ${p.unit === "per_lb" ? "per lb" : "per piece"}`,
+    price !== undefined
+      ? `• Listed at ${npr(price)} ${p.unit === "per_lb" ? "per lb" : "per piece"} (${b.city} price)`
+      : `• Please let me know the ${b.city} price`,
     "",
     "Size / quantity: ",
     "Pickup date & time: ",
@@ -51,7 +56,9 @@ export function cakeSummary(c: CakeConfig) {
     `• Frosting: ${FROSTINGS.some((f) => f.id === c.frosting) ? label(FROSTINGS, c.frosting) : `Custom colour ${c.frosting}`}`,
     `• Toppings: ${toppingKinds.length ? toppingKinds.map((k) => label(TOPPINGS, k)).join(", ") : "None"}`,
     `• Message on cake: ${c.message.trim() ? `"${c.message.trim()}"` : "None"}`,
-    `• Pickup: ${branch.city}${c.date ? `, ${c.date}` : ""}${c.time ? ` at ${c.time}` : ""}`,
+    c.delivery
+      ? `• Home delivery from our ${branch.city} branch${c.date ? `, ${c.date}` : ""}${c.time ? ` around ${c.time}` : ""} (I'll share my address; please confirm the delivery charge)`
+      : `• Pickup: ${branch.city}${c.date ? `, ${c.date}` : ""}${c.time ? ` at ${c.time}` : ""}`,
     "",
     `Estimated price: ${npr(price.total)} (${npr(price.perLb)}/lb × ${c.weight} lb${price.fee ? ` + ${npr(price.fee)} customisation` : ""})`,
     "Please confirm the final price and availability. Thank you!",

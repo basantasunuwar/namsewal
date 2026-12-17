@@ -5,6 +5,7 @@ import {
   galleryImages,
   getCategory,
 } from "@/data/catalog";
+import GoogleReviews from "../reviews/GoogleReviews";
 import BranchesSection from "./BranchesSection";
 import ChapterBake from "./ChapterBake";
 import ChapterCelebrate from "./ChapterCelebrate";
@@ -13,9 +14,11 @@ import ChapterIngredients from "./ChapterIngredients";
 import ChapterMix from "./ChapterMix";
 import GalleryWall from "./GalleryWall";
 import Hero from "./Hero";
+import Milestones from "./Milestones";
+import OurName from "./OurName";
 import Preloader from "./Preloader";
 
-export default function HomeWrapper() {
+export default async function HomeWrapper() {
   const signature = getCategory("black-forest")!;
   const featured = featuredProducts(900, 2).map((p) => ({
     id: p.id,
@@ -23,6 +26,7 @@ export default function HomeWrapper() {
     categoryName: p.categoryName,
     categorySlug: p.categorySlug,
     price: p.price,
+    prices: p.prices,
     unit: p.unit,
     image: p.image,
     sponge: getCategory(p.categorySlug)?.sponge ?? "vanilla",
@@ -32,6 +36,8 @@ export default function HomeWrapper() {
     <>
       <Preloader />
       <Hero />
+      <OurName />
+      <Milestones />
       <ChapterIngredients />
       <ChapterMix
         categories={catalog.length}
@@ -43,10 +49,12 @@ export default function HomeWrapper() {
           slug: c.slug,
           name: c.name,
           price: c.price,
+          prices: c.prices,
           unit: c.unit,
           short: c.short,
           hero: c.hero,
           count: c.products.length,
+          accent: c.accent,
         }))}
       />
       <ChapterDecorate
@@ -60,6 +68,7 @@ export default function HomeWrapper() {
       />
       <ChapterCelebrate />
       <BranchesSection />
+      <GoogleReviews />
       <GalleryWall images={galleryImages(800, 12)} />
     </>
   );

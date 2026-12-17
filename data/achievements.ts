@@ -1,4 +1,5 @@
 export type AchievementId =
+  | "warm-welcome"
   | "first-crack"
   | "master-mixer"
   | "cherry-picker"
@@ -13,6 +14,7 @@ export type AchievementId =
   | "head-baker";
 
 export type IconName =
+  | "namaste"
   | "egg"
   | "bowl"
   | "cherry"
@@ -37,6 +39,13 @@ export type Achievement = {
 };
 
 export const ACHIEVEMENTS: Achievement[] = [
+  {
+    id: "warm-welcome",
+    title: "Namsewal!",
+    hint: "Join hands and greet us back on the home page.",
+    icon: "namaste",
+    color: "#F6C9A8",
+  },
   {
     id: "first-crack",
     title: "First Crack",

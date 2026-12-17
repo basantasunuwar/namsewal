@@ -9,6 +9,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useAchievements } from "@/lib/store/achievements";
 import { isMidnightNepal } from "@/lib/time";
 import Cursor from "./Cursor";
+import LiveText from "./LiveText";
+import PageTransition from "./PageTransition";
 import AchievementToasts from "./AchievementToasts";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -38,7 +40,13 @@ export default function Providers({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const l = new Lenis({ lerp: 0.1, smoothWheel: true });
+    // Ignore the mobile address-bar resize so pinned sections don't jump.
+    ScrollTrigger.config({ ignoreMobileResize: true });
+    const l = new Lenis({
+      lerp: 0.09,
+      smoothWheel: true,
+      wheelMultiplier: 0.95,
+    });
     l.on("scroll", ScrollTrigger.update);
     const raf = (t: number) => l.raf(t * 1000);
     gsap.ticker.add(raf);
@@ -71,6 +79,8 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     <LenisContext.Provider value={lenis}>
       <MotionConfig reducedMotion="user">{children}</MotionConfig>
       <Cursor />
+      <PageTransition />
+      <LiveText />
       <AchievementToasts />
       <div
         aria-hidden

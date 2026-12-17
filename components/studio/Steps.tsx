@@ -177,7 +177,8 @@ export function ShapeStep({ c, update }: StepProps) {
 
 export function SizeStep({ c, update }: StepProps) {
   const minW = TIERS.find((t) => t.id === c.tiers)?.minWeight ?? 1;
-  const perLb = SPONGES.find((s) => s.id === c.sponge)?.pricePerLb ?? 500;
+  const sponge = SPONGES.find((s) => s.id === c.sponge) ?? SPONGES[0];
+  const perLb = sponge.prices[c.branch] ?? sponge.prices.itahari;
   return (
     <div role="radiogroup" aria-label="Size" className="grid grid-cols-2 gap-3">
       {WEIGHTS.map((w) => (
@@ -230,13 +231,14 @@ export function SpongeStep({ c, update }: StepProps) {
           />
           <span className="block font-semibold">{s.label}</span>
           <span className="block text-sm text-caramel-300">
-            {npr(s.pricePerLb)} / lb
+            {npr(s.prices[c.branch] ?? s.prices.itahari)} / lb
           </span>
         </Choice>
       ))}
       <p className="col-span-2 text-xs text-cream-50/50">
-        Prices follow our menu. We&apos;ve opened up the cake so you can see
-        inside.
+        {c.branch === "kathmandu" ? "Kathmandu" : "Itahari"} prices (you pick
+        the branch in the last step). We&apos;ve opened up the cake so you can
+        see inside.
       </p>
     </div>
   );
@@ -416,6 +418,7 @@ export function MessageStep({ c, update }: StepProps) {
       </p>
       <div className="flex flex-wrap gap-2">
         {[
+          "Namsewal!",
           "Happy Birthday!",
           "Happy Anniversary",
           "Congratulations!",
@@ -455,10 +458,31 @@ export function PickupStep({ c, update }: StepProps) {
           >
             <span className="block font-display text-2xl">{b.city}</span>
             <span className="block text-xs text-cream-50/50">
-              {b.comingSoon
-                ? "Details coming soon"
-                : b.address?.split(",").slice(0, 2).join(",")}
+              {b.address?.split(",").slice(0, 2).join(",") ??
+                `${b.city}, Nepal`}
             </span>
+          </Choice>
+        ))}
+      </div>
+      <div
+        role="radiogroup"
+        aria-label="Pickup or delivery"
+        className="grid grid-cols-2 gap-3"
+      >
+        {[
+          { v: false, t: "Pick up", d: "Collect it from the bakery" },
+          { v: true, t: "Home delivery", d: "We'll confirm address & charge" },
+        ].map((o) => (
+          <Choice
+            key={o.t}
+            selected={!!c.delivery === o.v}
+            onClick={() => {
+              update({ delivery: o.v });
+              tap();
+            }}
+          >
+            <span className="block font-semibold">{o.t}</span>
+            <span className="block text-xs text-cream-50/50">{o.d}</span>
           </Choice>
         ))}
       </div>
@@ -467,7 +491,7 @@ export function PickupStep({ c, update }: StepProps) {
           htmlFor="pickup-date"
           className="mb-2 block text-sm text-cream-50/60"
         >
-          Pickup date
+          {c.delivery ? "Delivery date" : "Pickup date"}
         </label>
         <input
           id="pickup-date"
@@ -482,10 +506,12 @@ export function PickupStep({ c, update }: StepProps) {
         </p>
       </div>
       <div>
-        <p className="mb-2 text-sm text-cream-50/60">Pickup time</p>
+        <p className="mb-2 text-sm text-cream-50/60">
+          {c.delivery ? "Delivery time (approx.)" : "Pickup time"}
+        </p>
         <div
           role="radiogroup"
-          aria-label="Pickup time"
+          aria-label={c.delivery ? "Delivery time" : "Pickup time"}
           className="grid grid-cols-3 gap-2"
         >
           {TIME_SLOTS.map((t) => (

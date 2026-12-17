@@ -783,5 +783,45 @@
     "h": 960,
     "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADwAQCdASoKAAoAA4BaJaACdAEQD+uMmCAA/vGBmH4TIoIau7NrmggdGX6cDae56PHv/ElAge92FobJ3Z2i0u0AAAA=",
     "poster": true
+  },
+  "/stock/black-forest.jpg": {
+    "w": 2000,
+    "h": 1333,
+    "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoKAAcAA4BaJZQAAupyp0h6fMAA/vG01g5Jp6iGzFNt8uI5Z6/QkjwYvyZITTXxohWIuPUWOAlrxJOc8IAAAA=="
+  },
+  "/stock/chocolate.jpg": {
+    "w": 2000,
+    "h": 1333,
+    "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADQAQCdASoKAAcAA4BaJZwAAuyQgqMr0AD84y1L4ueWV+hUcHNOUJQP5r7Zc6vcvcoUJZPkj6V+cSt5QBAAAA=="
+  },
+  "/stock/cup-cakes.jpg": {
+    "w": 2000,
+    "h": 1338,
+    "blur": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAAAQAgCdASoKAAcAA4BaJYgCdAEQdp8o97xAAPyPvLGAf+iLE9j0irR13CmDhGiF0STE1v5l9jFtWCt0Cjj21VvmJDbSBgAA"
+  },
+  "/stock/fruit-cake.jpg": {
+    "w": 1125,
+    "h": 2000,
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAQAgCdASoGAAoAA4BaJYgCdAEWYQakw24AAPv3ONDXKe16GIb4UH5LqMbuIJ+5FRxqYg3BaJ2gfH0x7fvXIlMqGz32BLbk3dHAAA=="
+  },
+  "/stock/pastries.jpg": {
+    "w": 2000,
+    "h": 2000,
+    "blur": "data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAADQAQCdASoKAAoAA4BaJZwAAlxVGChcIAD+7CT7o+gJA6h3W6QtDRlW6YeQAA=="
+  },
+  "/stock/premium-cakes.jpg": {
+    "w": 1333,
+    "h": 2000,
+    "blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADQAQCdASoHAAoAA4BaJZACdADzgxcn9AD8jV8x43/YCCH7j2X3MtgVxbtDUwXeXeqnxK14q32oQoT4C2OULvgMB4Q4Zg8AAAA="
+  },
+  "/stock/red-velvet.jpg": {
+    "w": 1333,
+    "h": 2000,
+    "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADwAQCdASoHAAoAA4BaJZQC7AEO9Wq1AAAA/vhNV2F6pBu0H4GCxzhpawe9ndKZhjksuRKwklY0S5BgA6MAAA=="
+  },
+  "/stock/vanilla.jpg": {
+    "w": 1333,
+    "h": 2000,
+    "blur": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAACwAQCdASoHAAoAA4BaJZQCdADzVMGAAP14/ZpWHLLtxN2UxzZUwdqOp4zAhGDarLJCzwcNWsqUAAAA"
   }
 }
