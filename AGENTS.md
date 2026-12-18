@@ -48,22 +48,40 @@ app/
   layout.tsx            fonts (Fraunces display, DM Sans body, local "herofont" script), metadata, Bakery JSON-LD, Providers + Header + <main id="main"> + Footer
   template.tsx          no animation: the new page appears at once; refreshes ScrollTrigger after each navigation
   page.tsx              → components/Home/HomeWrapper
-  menu/page.tsx         compact PageHero + MenuTabs: "Price list" (MenuBoard, collapsible sections from menuBoard()) or
+  menu/page.tsx         compact PageHero + MenuTabs: "Price list" (MenuBoard, collapsible sections from menuBoard(); every
+                        MENU_BOARD row (Kathmandu-only cakes, bakery) is orderable unless its section has `orderable: false` (street
+                        snacks + beverages, owner 2026-12-19: in-shop only; listed with an "In-shop only" tag and note): row.item gives a basket id,
+                        unit and thumbnail; "Add" (SelectButton variant "row") + "Order" (checkout for that item, opened at a branch
+                        that sells it); rows with a photo card open the same ProductDialog; a section-wide "<city> only" tag isn't
+                        repeated per row; CartItem.per keeps "plate"/"cup"/"glass" for the basket and the message) or
                         "Cake designs" (MenuExplorer: search, filters, sort). `/menu#designs` opens the photos
   [slug]/page.tsx       one page per category (generateStaticParams, dynamicParams=false, generateMetadata)
   build/page.tsx        Cake Studio (wrapped in Suspense for useSearchParams; ?sponge= preset)
+  cake/page.tsx         a shared cake design: `/cake?d=<design>` (lib/design.ts packs the Studio config + ref into the URL,
+                        base64url JSON; decode validates every field, since links come from strangers). Shows the 3D cake +
+                        every choice; noindex; dynamic (not static). Every Studio order message carries this link ("🎂 See my
+                        cake design: …") so WhatsApp/Messenger show the cake picture as the link preview: og:image =
+                        cake/image/route.tsx (ImageResponse 1200×630, ~280 KB: keep it under WhatsApp's ~300 KB; the cake is
+                        lib/cakeSvg.ts, a plain SVG string because no React/3D runs there; text can't be drawn inside that SVG).
+                        Previews only work once the site is online at a public https address (not localhost)
   branches/page.tsx     branch cards with map
   achievements/page.tsx trophy cabinet
   favicon.ico (16/32/48), icon.png (32), apple-icon.png (180), manifest.ts: file-convention icons (they override
-                        metadata.icons). Logo (2026-12-18): public/assets/namsewal_log.JPG → public/brand/logo.jpg (512) + logo-1200.jpg;
+                        metadata.icons). Logo: public/assets/namsewal_log.JPG (owner's original, purple/neon) is colour-graded onto the site palette
+                        (2026-12-19, owner request): a luminance gradient map, background → exactly cocoa-950 #1A0F0A so it melts
+                        into the page, frosting → chocolate, cup/arc → caramel, lettering → cream. Output public/brand/namsewal-logo.jpg
+                        (512) + namsewal-logo-1200.jpg (+ logo-original.jpg for reference). Rename files when the logo changes: the
+                        next/image cache keys on the URL, so a replaced file keeps serving the old one;
                         small icons = its cupcake emblem, home-screen sizes (apple 180, android-chrome-192/512) = the full logo
   sitemap.ts, robots.ts, opengraph-image.tsx (ImageResponse; NOT edge runtime, or static generation breaks)
   /contact              permanently redirects to /branches (next.config.mjs)
 
 components/
-  providers/   Providers (Lenis + LenisContext/useLenis/useScrollLock, route-change scroll reset + ScrollTrigger.refresh,
-               midnight achievement, MotionConfig reducedMotion="user"), Cursor (whisk follower; add `data-cursor="hide"` to an element
-               to swap it for the normal pointer there), AchievementToasts,
+  providers/   Providers (Lenis + LenisContext/useLenis/useScrollLock, scroll memory: link clicks open the next page at the
+               top, Back/Forward restores the exact position (saved per URL in sessionStorage "namsewal-scroll",
+               history.scrollRestoration = manual; restoring waits for ScrollTrigger.refresh so the home pins are measured,
+               then re-settles at 250/700/1400 ms) + ScrollTrigger.refresh,
+               midnight achievement, MotionConfig reducedMotion="user"), AchievementToasts,
                PageTransition (thin caramel progress bar at the top on internal link clicks; completes when the new
                route renders. No covering screen: the owner found it an "unnecessary page"; add `data-no-transition` to skip it),
                LiveText (every `.eyebrow` decodes from random glyphs when it enters view; edits text-node values only)
@@ -112,13 +130,35 @@ components/
                and shakes the first gap (`data-field`) with a red message; "Still needed:" chips under the button jump to each gap.
                The "Other date" row is an invisible full-size date input (tap anywhere → `showPicker()`), quick dates, optional
                name/notes (stored only in the persisted studio state on the device), toppings: tap a card to put it on/off the cake, then Light/Regular/Lots = 1/2/3 helpings of `count` pieces, "On your cake" chips to remove, message preview, quick date chips),
+               StudioPromo (the Cake Studio advertised as the signature feature, owner 2026-12-18). Its cake is PromoCake: a rich
+               illustrated SVG (porcelain stand, shaded buttercream, ganache/compote drip that pours in, piped rosettes and pearls,
+               cherries/berries/macarons/candles/sprinkles/curls that drop in, a slice on a plate showing sponge + filling layers;
+               deterministic for SSR). "feature" = live mini designer: looks auto-cycle until the visitor taps sponge/frosting/
+               filling/topping chips, live 1 lb price via priceOf, "Continue with this cake" hands the choices to the Studio
+               (`/build?sponge=&filling=&frosting=&toppings=`, read in CakeStudio), plus Surprise me (`?surprise=1`). Phones order:
+               heading → cake + try-it → steps + buttons (grid areas). Placed on home AFTER ChapterCelebrate (so the candle
+               blowing isn't skipped), end of /menu, category pages (with their sponge). "strip" = top of /menu, "tile" = first
+               card in the Cake designs grid. Header has a compact "Design" button below lg; trophy pill hides below sm
                PipingProgress (slim header "Step 03 / 09 · label", next step, one thin segment per step; exports STEP_ICONS), exportCard (1080×1350 PNG share card)
   product/     ProductImage, ProductCard, ProductGrid (lightbox), ProductDialog (layoutId morph, swipe/keys, size picker ½–5 lb for per-lb cakes (`CAKE_SIZES`, price via `sizedPrice`,
                synced to the order list, passed to the Studio as ?weight=), order buttons),
                MenuTabs, MenuBoard, MenuExplorer, CategoryVisit (records category visits for achievements)
                OrderList (site-wide order basket; cake qty = size in lb stepping through CAKE_SIZES, `linePrice` in lib/store/cart.ts; "Select" chip on every card + "Add to your order" in the dialog,
                floating "Your order" button, side panel with lb/qty steppers, branch toggle, estimated total, one
-               WhatsApp/Messenger message for all items via lib/order.ts cartMessage; store lib/store/cart.ts "namsewal-order")
+               "Order now" opens the checkout for all items; store lib/store/cart.ts "namsewal-order")
+  order/       Checkout (global, portalled, z-[1000]; opened with `useCheckout().start(items, "product"|"basket", branch)`
+               from "Order now" in ProductDialog and the order list): 1. Details = the Studio's PickupStep (generic over
+               `OrderDetails`, `priceFor(branch)` = order total, null = not sold there), 2. summary + SendOrder.
+               SendOrder (also the Studio review's "Place your order"): pick WhatsApp (recommended) or Messenger → "Place order via …"
+               opens the bakery's own chat (wa.me + branch WhatsApp number, never the generic share sheet, which let customers
+               pick any contact) with the order written (Messenger: copied first). Studio: optional "send your cake picture too"
+               step afterwards (phones: share sheet with the PNG; computers: save it) → "Almost done: press send" checklist → "I've sent my order" → success screen with the
+               order ref (+ achievement, confetti; basket orders clear the list). Resend safety net: opening the chat saves the order in
+               lib/store/pending.ts ("namsewal-pending-order", 24 h) until "I've sent my order"; coming back to the tab shows
+               "Welcome back! Did your order send?" with Place order again; "Didn't send? Place order again" under the main
+               button and on the success screen; PendingOrder (global banner under the header, hidden while a SendOrder panel
+               is mounted) offers the resend after Back / closing the checkout / reload. Open apps inside the tap, never after an await
+               (pop-up blockers). The site never says "WhatsApp"/"Messenger" as the first button: customers order on the site.
   branches/    BranchCard: a little shopfront. Striped awning with the branch name, arched shop window (photo with warm
                pointer-following light + pointer tilt on the window only, never the whole card, because PrintedMenu inside uses
                position: fixed), "Peek inside / Find us" photo↔map switch (map first on /branches), hanging OPEN/CLOSED
@@ -133,7 +173,9 @@ data/          (single source of truth: edit content here, not in components)
   prices.ts        THE PRICE LIST (only place prices are set). Prices are `{ [branchId]: number }`.
                    PRICE_LIST = photographed collections, sold at every branch (missing branch → "Ask our … branch"),
                    per-design overrides. MENU_BOARD = items without photos (more cakes, bakery, snacks, beverages), sold ONLY
-                   where priced (others show "Only at Kathmandu"). CUSTOMIZATION_FEE per branch. Mini ½ lb cakes = `MINI_FACTOR` (0.65, owner said 60–70%) × the 1 lb price, rounded to NRS 10 (`sizedPrice` in data/builder.ts). Helpers: priceOfDesign,
+                   where priced or listed in `soldAt` (others show "Only at Kathmandu"; a `soldAt` branch without a price
+                   shows "Ask our … branch"). Owner 2026-12-19: all "More cakes" except Mango and Cheesecake, and both donuts,
+                   are sold in Itahari too. CUSTOMIZATION_FEE per branch. Mini ½ lb cakes = `MINI_FACTOR` (0.65, owner said 60–70%) × the 1 lb price, rounded to NRS 10 (`sizedPrice` in data/builder.ts). Helpers: priceOfDesign,
                    lowest, pricedAt, allPrices, PER_LABEL. Kathmandu collections = Itahari +100/lb (+150 from NRS 1,000,
                    +200 from NRS 1,500), owner rule 2026-12-17
   categoryData.ts  ORIGINAL menu: categories, descriptions, image paths (its `price` fields are legacy and IGNORED)
@@ -154,13 +196,27 @@ lib/
   store/builder.ts       persisted "namsewal-cake-studio"; config, step, undo/redo history, saved cakes
   store/ui.ts            persisted "namsewal-ui"; sound on/off, branch whose prices are shown
   store/intro.ts         not persisted; `done` once the home Preloader lifts (Hero waits for it)
-  fx.ts                  burst (bakery confetti: sprinkle shapes + 🧁🍰🍒🍓🎂🍪 treats), haptic, sfx (synth), prefersReducedMotion
+  fx.ts                  burst (bakery confetti: sprinkle shapes + 🧁🍰🍒🍓🎂🍪 treats), haptic, sfx/ambience (re-exported from sounds.ts), prefersReducedMotion
+  sounds.ts              realistic bakery sound design, synthesised (no files) through one bus with a small room reverb + compressor:
+                         UI taps are soft and musical (owner found the noisy ones harsh, 2026-12-19), all on one C-major pentatonic
+                         scale: tick = soft wooden tock (buttons), pop = porcelain "tink" that steps up the scale as you browse
+                         (resets after 1.4 s; every Studio option pick), pipe = creamy swell (frosting, message), sprinkle = glassy
+                         sparkle. Keep noise-based sounds (whisk) for rare moments only (Surprise me, Start over). Also ding (oven timer bell),
+                         bell (counter bell: achievements, saves), shopbell (door bells: hero greeting, branch OPEN sign), strike
+                         (match lighting a candle), blow, fanfare (popper + confetti + chimes). ambience("flame"|"oven").set(0–1):
+                         candle crackle in WishCake while lit and on screen; oven gas "whumph" + burner/fan rising with --heat
+                         while the bake chapter is pinned. Chapter 01 foley (2026-12-19): whoosh (each toss), flour (sack crinkle,
+                         pouring hiss, puffs), eggtap/eggcrack/eggplop, butter (thud + squish), melt, cube ×3, sieve, cherry, crush
+                         (crunch, squelch, juice), whisk; cued on the scrubbed timeline via `cue()` in ChapterIngredients: forward
+                         scroll only and skipped above 3500 px/s, so scrolling back, flinging or a Back jump stays quiet.
+                         All silent unless useUI().sound is on
   time.ts                Nepal time (UTC+5:45): nepalNow, isOpenNow, isMidnightNepal, nepalDate, timeGreeting, formatHours, npr
   hooks.ts               useMediaQuery, useReducedMotion, useMounted, useCan3D, useInView
   reviews.ts             server-only Google Places API (New) fetch, cached 1 day; needs GOOGLE_PLACES_API_KEY (see .env.example);
                          finds the place by name near `geo` unless `googlePlaceId` is set; only accepts names containing "Namsewal"
-  order.ts               whatsappLink, messengerLink, productMessage, cakeSummary (standard *bold* sections: Order details /
-                         Cake / Estimate with branch prices, delivery address, ref), orderRef, cartMessage
+  store/checkout.ts      persisted "namsewal-checkout": checkout items + OrderDetails (date/time never persisted)
+  order.ts               whatsappLink, messengerLink, menuOrderMessage (menu items), sizeLabel, cakeSummary (standard *bold* sections: Order details /
+                         Cake / Estimate with branch prices, delivery address, ref), orderRef; both messages share one *Order details* block
   geo.ts                 distanceKm (haversine), kmLabel, mapsPin (Google Maps link for a lat/lng)
   utils.ts               cn()
 
@@ -214,10 +270,26 @@ public/video.mp4             old low-quality behind-the-scenes clip
 10. **Lint config:** prettier errors fail lint; the tailwind plugin enforces shorthand (`size-*`, `inset-x-0`, `h-svh`) and negative arbitrary values written as `mr-[-0.08em]`. `@typescript-eslint/no-unused-vars` warns, and `_`-prefixed args are ignored.
 11. **Privacy:** don't send the owner's personal details to external services. Don't deploy publicly (for example to Vercel) or commit/push without the owner asking.
 
+12. **Scroll performance** (owner found the home scroll laggy, 2026-12-18; asked for one uniform smooth scroll on every screen):
+    one Lenis in Providers, `lerp 0.14`, `wheelMultiplier 1.25`, `allowNestedScroll: "smooth"`, so scrolling panels (Studio panel,
+    checkout, order list, printed menu, product dialog) glide the same way. Don't add `data-lenis-prevent` to a scroll panel (it
+    drops back to plain scrolling); give the panel `overflow-y-auto overscroll-contain` instead. Touch keeps native scrolling. Never put a
+    full-screen fixed layer with `mix-blend-*` over the page (the grain overlay is plain opacity 0.035 now; the blend re-composited
+    the whole page every frame). Keep pinned-chapter `scrub` around 0.6 (1+ trails the wheel and feels laggy), header blur at
+    `backdrop-blur-md`, and the hero canvas at `dpr={[1, 1.5]}`.
+
+13. **Pointer and touch** (owner: buttons sometimes not tappable / no cursor, 2026-12-18): the whisk cursor is a native CSS
+    cursor image (SVG data URL in globals.css, cream at rest, caramel over clickables, text cursor in fields), so the OS
+    moves it with no lag. Don't go back to a JS/framer follower: it trailed the pointer and hid the cursor in overlays. Achievement toasts
+    sit at the top of the screen, never over bottom action buttons. On touch screens nothing may swallow a vertical swipe: the
+    small map has `dragging` off (Full map pans), the Studio canvas gets `touch-action: pan-y` after OrbitControls. Never put
+    a button as a sibling under a TiltCard without lifting it after the card with `translateZ` (Safari 3D paints over z-index).
+
 ## Outstanding owner TODOs
 
-- Confirm WhatsApp `9779814306104` (used for both branches). Delivery charges/area (currently "confirmed over chat").
+- WhatsApp for orders is `9779700004061` for both branches (owner, 2026-12-19). Delivery charges/area (currently "confirmed over chat").
 - Kathmandu prices for cup cakes and pastries (`data/prices.ts`, currently "Ask our Kathmandu branch").
+- Itahari prices for the "More cakes" (except Mango and Cheesecake) and the donuts (currently "Ask our Itahari branch").
 - Custom-cake lead time (`LEAD_DAYS`, currently 1). Real product names (currently "Category · Design NN"). Bread products (none in the catalogue yet).
 - Language/community name and translation for "Namsewal" (`data/brand.ts`).
 - Higher-resolution photos of the bakery's own cakes (see `docs/image-report.md`), a better behind-the-scenes video, stock covers for White Forest and Doll Cake.

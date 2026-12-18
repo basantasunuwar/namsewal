@@ -15,6 +15,8 @@ import {
   IconTrophy,
   IconVolume,
   IconVolumeOff,
+  IconChevronRight,
+  IconSparkles,
   IconX,
 } from "@tabler/icons-react";
 import { ACHIEVEMENTS } from "@/data/achievements";
@@ -59,7 +61,7 @@ export default function Header() {
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
         className={cn(
           "fixed inset-x-0 top-0 z-[100] transition-colors duration-500",
-          solid || open ? "bg-cocoa-950/80 backdrop-blur-xl" : "bg-transparent",
+          solid || open ? "bg-cocoa-950/85 backdrop-blur-md" : "bg-transparent",
         )}
       >
         <a
@@ -78,7 +80,7 @@ export default function Header() {
             aria-label="Namsewal Bakery home"
           >
             <Image
-              src="/brand/logo.jpg"
+              src="/brand/namsewal-logo.jpg"
               alt=""
               width={96}
               height={96}
@@ -119,7 +121,7 @@ export default function Header() {
             })}
           </ul>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <button
               type="button"
               onClick={toggleSound}
@@ -137,7 +139,7 @@ export default function Header() {
             <Link
               href="/achievements"
               aria-label={`Achievements: ${mounted ? count : 0} of ${ACHIEVEMENTS.length} unlocked`}
-              className="flex h-10 items-center gap-1.5 rounded-full border border-caramel-400/30 px-3 text-sm text-caramel-300 transition-colors hover:bg-caramel-400 hover:text-cocoa-950"
+              className="hidden h-10 items-center gap-1.5 rounded-full border border-caramel-400/30 px-3 text-sm text-caramel-300 transition-colors hover:bg-caramel-400 hover:text-cocoa-950 sm:flex"
             >
               <IconTrophy size={18} />
               <span className="tabular-nums">
@@ -148,8 +150,17 @@ export default function Header() {
               href="/build"
               className="btn-primary hidden !py-2.5 lg:inline-flex"
             >
-              Design your cake
+              <IconSparkles size={16} /> Design your cake
             </Link>
+            {/* phones/tablets: the signature feature stays one tap away */}
+            {!pathname.startsWith("/build") && (
+              <Link
+                href="/build"
+                className="btn-primary !px-3.5 !py-2 text-sm lg:hidden"
+              >
+                <IconSparkles size={15} /> Design
+              </Link>
+            )}
             <button
               type="button"
               className="grid size-10 place-items-center rounded-full md:hidden"
@@ -172,34 +183,73 @@ export default function Header() {
             animate={{ clipPath: "circle(150% at 92% 40px)" }}
             exit={{ clipPath: "circle(0% at 92% 40px)" }}
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-[95] flex flex-col justify-center bg-cocoa-900 px-8 md:hidden"
+            className="fixed inset-0 z-[95] flex flex-col bg-cocoa-950 px-5 pb-8 pt-24 md:hidden"
           >
-            <ul className="space-y-2">
+            <ul className="divide-y divide-cream-50/10 border-y border-cream-50/10">
               {[...links, { href: "/achievements", name: "Achievements" }].map(
-                (l, i) => (
-                  <motion.li
-                    key={l.href}
-                    initial={{ opacity: 0, y: 40 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      delay: 0.15 + i * 0.06,
-                      duration: 0.5,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                  >
-                    <Link
-                      href={l.href}
-                      className="font-display text-5xl leading-tight"
+                (l, i) => {
+                  const active =
+                    l.href === "/"
+                      ? pathname === "/"
+                      : pathname.startsWith(l.href);
+                  return (
+                    <motion.li
+                      key={l.href}
+                      initial={{ opacity: 0, y: 16 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{
+                        delay: 0.1 + i * 0.05,
+                        duration: 0.4,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
                     >
-                      {l.name}
-                    </Link>
-                  </motion.li>
-                ),
+                      <Link
+                        href={l.href}
+                        aria-current={active ? "page" : undefined}
+                        className={cn(
+                          "flex items-center justify-between py-4 font-display text-xl transition-colors",
+                          active
+                            ? "text-caramel-300"
+                            : "text-cream-50 hover:text-caramel-200",
+                        )}
+                      >
+                        <span className="flex items-center gap-3">
+                          {active && (
+                            <span className="size-1.5 rounded-full bg-caramel-400" />
+                          )}
+                          {l.name}
+                        </span>
+                        {l.href === "/achievements" ? (
+                          <span className="flex items-center gap-1.5 rounded-full border border-caramel-400/30 px-2.5 py-1 font-sans text-xs tabular-nums text-caramel-300">
+                            <IconTrophy size={14} />
+                            {mounted ? count : 0}/{ACHIEVEMENTS.length}
+                          </span>
+                        ) : (
+                          <IconChevronRight
+                            size={18}
+                            className="text-cream-50/30"
+                          />
+                        )}
+                      </Link>
+                    </motion.li>
+                  );
+                },
               )}
             </ul>
-            <p className="mt-12 text-sm text-cream-50/50">
-              {branches.map((b) => b.city).join(" · ")}
-            </p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4, duration: 0.4 }}
+              className="mt-auto"
+            >
+              <Link href="/build" className="btn-primary w-full py-3.5">
+                <IconSparkles size={17} /> Design your cake
+              </Link>
+              <p className="mt-4 text-center text-xs text-cream-50/45">
+                {branches.map((b) => b.city).join(" · ")} · open daily
+              </p>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

@@ -291,7 +291,20 @@ export const toppingList = (c: CakeConfig) =>
   });
 
 /** Pickup/delivery details are complete enough to send. */
-export const pickupReady = (c: CakeConfig) =>
+/** The "when and where" part of any order (Studio cake or menu items). */
+export type OrderDetails = Pick<
+  CakeConfig,
+  | "branch"
+  | "delivery"
+  | "date"
+  | "time"
+  | "address"
+  | "location"
+  | "name"
+  | "notes"
+>;
+
+export const pickupReady = (c: OrderDetails) =>
   !!c.date && !!c.time && (!c.delivery || !!c.address?.trim() || !!c.location);
 
 export const isCustomized = (c: CakeConfig) =>

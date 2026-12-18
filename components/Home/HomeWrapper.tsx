@@ -17,6 +17,7 @@ import Hero from "./Hero";
 import Milestones from "./Milestones";
 import OurName from "./OurName";
 import Preloader from "./Preloader";
+import StudioPromo from "../studio/StudioPromo";
 
 export default async function HomeWrapper() {
   const signature = getCategory("black-forest")!;
@@ -67,6 +68,7 @@ export default async function HomeWrapper() {
         }}
       />
       <ChapterCelebrate />
+      <StudioPromo />
       <BranchesSection />
       <GoogleReviews />
       <GalleryWall images={galleryImages(800, 12)} />

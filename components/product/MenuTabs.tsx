@@ -116,7 +116,7 @@ export default function MenuTabs({
           transition={{ duration: 0.25 }}
         >
           {view === "prices" ? (
-            <MenuBoard sections={sections} />
+            <MenuBoard sections={sections} products={products} />
           ) : (
             <MenuExplorer categories={categories} products={products} />
           )}

@@ -4,13 +4,22 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import { IconChevronDown } from "@tabler/icons-react";
+import {
+  IconBuildingStore,
+  IconChevronDown,
+  IconChevronRight,
+  IconSend,
+} from "@tabler/icons-react";
 import { BRANCH_IDS, getBranch, type BranchId } from "@/data/branches";
 import type { BoardRow, BoardSection } from "@/data/catalog";
 import { PER_LABEL, pricedAt } from "@/data/prices";
 import { npr } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { useCheckout } from "@/lib/store/checkout";
+import { haptic, sfx } from "@/lib/fx";
 import { BranchToggle, Price, useBranch } from "./BranchPrice";
+import { SelectButton } from "./OrderList";
+import ProductDialog, { type DialogProduct } from "./ProductDialog";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -38,13 +47,42 @@ function Row({
   row,
   branch,
   unit,
+  onOpen,
+  shared,
 }: {
   row: BoardRow;
   branch: BranchId;
   unit: boolean;
+  /** The section header already says "<city> only": don't repeat it. */
+  shared?: boolean;
+  /** Opens the item's detail (photo, sizes, Order now), when it has one. */
+  onOpen?: () => void;
 }) {
   const soldHere = !row.exclusive || row.price[branch] !== undefined;
   const elsewhere = pricedAt(row.price);
+  const item = row.item;
+  const cartItem = item && {
+    id: item.id,
+    name: row.name,
+    image: { src: item.image },
+    unit: item.unit,
+    prices: row.price,
+    onlyAt: row.exclusive ? elsewhere : undefined,
+    per: row.per,
+  };
+  // Order just this item: the checkout opens at a branch that sells it.
+  const orderNow = () => {
+    if (!cartItem) return;
+    haptic(10);
+    sfx("tick");
+    useCheckout
+      .getState()
+      .start(
+        [{ ...cartItem, image: item!.image, qty: 1 }],
+        "product",
+        soldHere ? branch : elsewhere[0],
+      );
+  };
   const body = (
     <>
       {row.image && (
@@ -85,13 +123,13 @@ function Row({
             )}
           </span>
         </span>
-        {(row.note || unit || !soldHere) && (
+        {(row.note || unit || (!soldHere && !shared)) && (
           <span className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-cream-50/45">
             {row.note && <span>{row.note}</span>}
             {unit && <span>{PER_LABEL[row.per]}</span>}
-            {!soldHere && (
-              <span className="text-caramel-300/80">
-                Only at {cities(elsewhere)}
+            {!soldHere && !shared && (
+              <span className="rounded-full bg-caramel-400/10 px-2 text-caramel-200 ring-1 ring-caramel-400/30">
+                {cities(elsewhere)} only
               </span>
             )}
           </span>
@@ -100,18 +138,39 @@ function Row({
     </>
   );
 
-  const cls = cn(
-    "group flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors",
-    !soldHere && "opacity-60",
-  );
+  const cls =
+    "group flex min-w-0 flex-1 items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors";
   return (
-    <li>
+    <li className="flex flex-col rounded-xl transition-colors hover:bg-cream-50/[0.04]">
       {row.href ? (
-        <Link href={row.href} className={cn(cls, "hover:bg-cream-50/5")}>
+        <Link href={row.href} className={cls}>
           {body}
         </Link>
+      ) : onOpen ? (
+        <button
+          type="button"
+          onClick={onOpen}
+          className={cls}
+          aria-label={`${row.name}: see photo, sizes and order`}
+        >
+          {body}
+          <IconChevronRight size={16} className="shrink-0 text-cream-50/30" />
+        </button>
       ) : (
         <div className={cls}>{body}</div>
+      )}
+      {cartItem && (
+        <div className="-mt-1 flex items-center justify-end gap-2 px-3 pb-2.5">
+          <SelectButton p={cartItem} variant="row" />
+          <button
+            type="button"
+            onClick={orderNow}
+            className="flex h-8 items-center gap-1 rounded-full bg-caramel-400/15 px-3 text-xs font-semibold text-caramel-200 ring-1 ring-caramel-400/40 transition-colors hover:bg-caramel-400 hover:text-cocoa-950"
+          >
+            <IconSend size={13} />
+            {soldHere || shared ? "Order" : `Order from ${cities(elsewhere)}`}
+          </button>
+        </div>
       )}
     </li>
   );
@@ -123,12 +182,14 @@ function Section({
   open,
   onToggle,
   branch,
+  openItem,
 }: {
   s: BoardSection;
   index: number;
   open: boolean;
   onToggle: () => void;
   branch: BranchId;
+  openItem: (id: string) => (() => void) | undefined;
 }) {
   const only = sectionOnlyAt(s);
   const mixedUnits = new Set(s.rows.map((r) => r.per)).size > 1;
@@ -163,6 +224,11 @@ function Section({
               {only && (
                 <span className="rounded-full border border-caramel-400/40 bg-caramel-400/10 px-2.5 py-0.5 text-[11px] font-medium text-caramel-200">
                   {cities(only)} only
+                </span>
+              )}
+              {s.inShop && (
+                <span className="rounded-full border border-cream-50/20 px-2.5 py-0.5 text-[11px] font-medium text-cream-50/70">
+                  In-shop only
                 </span>
               )}
             </span>
@@ -205,9 +271,31 @@ function Section({
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.4, ease: EASE }}
           >
-            <ul className="grid gap-x-6 border-t border-cream-50/10 p-2 sm:p-3 md:grid-cols-2">
+            {s.inShop && (
+              <p className="flex items-center gap-2 border-t border-cream-50/10 px-5 pt-4 text-xs text-cream-50/60 sm:px-6">
+                <IconBuildingStore
+                  size={15}
+                  className="shrink-0 text-caramel-300"
+                />
+                Served fresh at our {only ? cities(only) : ""} shop. Not
+                available for online orders: drop in and enjoy.
+              </p>
+            )}
+            <ul
+              className={cn(
+                "grid gap-x-6 p-2 sm:p-3 md:grid-cols-2",
+                !s.inShop && "border-t border-cream-50/10",
+              )}
+            >
               {s.rows.map((r) => (
-                <Row key={r.name} row={r} branch={branch} unit={mixedUnits} />
+                <Row
+                  key={r.name}
+                  row={r}
+                  branch={branch}
+                  unit={mixedUnits}
+                  onOpen={r.item ? openItem(r.item.id) : undefined}
+                  shared={!!only}
+                />
               ))}
             </ul>
           </motion.div>
@@ -223,8 +311,20 @@ function Section({
  * Prices follow the selected branch; items a branch doesn't sell stay
  * listed, dimmed, with the branch that does.
  */
-export default function MenuBoard({ sections }: { sections: BoardSection[] }) {
+export default function MenuBoard({
+  sections,
+  products = [],
+}: {
+  sections: BoardSection[];
+  /** Photographed items, so their rows open the same detail as the cards. */
+  products?: DialogProduct[];
+}) {
   const branch = useBranch();
+  const [detail, setDetail] = useState<DialogProduct | null>(null);
+  const openItem = (id: string) => {
+    const p = products.find((x) => x.id === id);
+    return p ? () => setDetail(p) : undefined;
+  };
   const [open, setOpen] = useState<Set<string>>(
     () => new Set(sections[0] ? [sections[0].id] : []),
   );
@@ -262,6 +362,7 @@ export default function MenuBoard({ sections }: { sections: BoardSection[] }) {
             open={open.has(s.id)}
             onToggle={() => toggle(s.id)}
             branch={branch}
+            openItem={openItem}
           />
         ))}
       </ul>
@@ -271,6 +372,7 @@ export default function MenuBoard({ sections }: { sections: BoardSection[] }) {
         messages, colours and decorations may add a small charge; the bakery
         confirms the final price when you order.
       </p>
+      <ProductDialog product={detail} onClose={() => setDetail(null)} />
     </div>
   );
 }

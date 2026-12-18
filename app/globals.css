@@ -77,22 +77,36 @@ html.lenis body {
   overflow: hidden;
 }
 
-/* Custom cursor: only on precise pointers with motion allowed */
-@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  html.has-cursor,
-  html.has-cursor a,
-  html.has-cursor button,
-  html.has-cursor [role="button"],
-  html.has-cursor label {
-    cursor: none;
+/* Whisk cursor (owner likes the whisk; 2026-12-18): a native cursor image, so the
+   system moves it with zero lag. Cream at rest, caramel and more upright over
+   anything clickable. Text fields keep the text cursor; maps keep their own. */
+@media (pointer: fine) {
+  html {
+    cursor:
+      url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke-linecap="round"%3E%3Cg transform="rotate%28-35 16 16%29"%3E%3Cg stroke="%231a0f0a"%3E%3Cpath d="M16 31V20" stroke-width="4.6"/%3E%3Cpath d="M16 20c-6-2-8-9-6-15 1-3 3-4 6-4s5 1 6 4c2 6 0 13-6 15Z" stroke-width="3.6"/%3E%3Cpath d="M16 20c-3-3-4-10-2-17M16 20c3-3 4-10 2-17" stroke-width="3.6"/%3E%3C/g%3E%3Cg stroke="%23FFF8F0"%3E%3Cpath d="M16 31V20" stroke-width="2.4"/%3E%3Cpath d="M16 20c-6-2-8-9-6-15 1-3 3-4 6-4s5 1 6 4c2 6 0 13-6 15Z" stroke-width="1.6"/%3E%3Cpath d="M16 20c-3-3-4-10-2-17M16 20c3-3 4-10 2-17" stroke-width="1.6"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')
+        7 4,
+      auto;
   }
-  html.has-cursor [data-cursor="hide"] {
-    cursor: pointer;
+  :is(
+      a,
+      button,
+      [role="button"],
+      [role="radio"],
+      [role="option"],
+      label,
+      summary
+    ):not(:disabled) {
+    cursor:
+      url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke-linecap="round"%3E%3Cg transform="rotate%28-15 16 16%29"%3E%3Cg stroke="%231a0f0a"%3E%3Cpath d="M16 31V20" stroke-width="4.6"/%3E%3Cpath d="M16 20c-6-2-8-9-6-15 1-3 3-4 6-4s5 1 6 4c2 6 0 13-6 15Z" stroke-width="3.6"/%3E%3Cpath d="M16 20c-3-3-4-10-2-17M16 20c3-3 4-10 2-17" stroke-width="3.6"/%3E%3C/g%3E%3Cg stroke="%23E0A96D"%3E%3Cpath d="M16 31V20" stroke-width="2.4"/%3E%3Cpath d="M16 20c-6-2-8-9-6-15 1-3 3-4 6-4s5 1 6 4c2 6 0 13-6 15Z" stroke-width="1.6"/%3E%3Cpath d="M16 20c-3-3-4-10-2-17M16 20c3-3 4-10 2-17" stroke-width="1.6"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')
+        12 2,
+      pointer;
   }
-  html.has-cursor input,
-  html.has-cursor textarea,
-  html.has-cursor select {
-    cursor: auto;
+  :is(
+      input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+      textarea,
+      [contenteditable="true"]
+    ) {
+    cursor: text;
   }
 }
 

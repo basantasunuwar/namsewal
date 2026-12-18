@@ -65,8 +65,8 @@ export const branches: Branch[] = [
     address:
       "Itahari-5, Dharatoll (on the way to Jyoti School), Itahari, Nepal 56707",
     phones: ["+977 985-2060354", "+977 981-4306104"],
-    // TODO(owner): confirm 981-4306104 is the WhatsApp number.
-    whatsapp: "9779814306104",
+    // Owner 2026-12-19: every cake order goes to this WhatsApp number.
+    whatsapp: "9779700004061",
     // The bakery's own printed Itahari menu (Itahari-5, Sunsari).
     menuImage: "/assets/menu.jpg",
     email: EMAIL,
@@ -87,7 +87,8 @@ export const branches: Branch[] = [
     // From the owner's printed Kathmandu menu (2026-12-18).
     address: "Kathmandu-32, Sunrise Park, Kathmandu, Nepal",
     phones: ["+977 970-0004061", "+977 981-4306104"],
-    whatsapp: "9779814306104",
+    // Owner 2026-12-19: every cake order goes to this WhatsApp number.
+    whatsapp: "9779700004061",
     email: EMAIL,
     hours: DAILY,
     delivery: true,

@@ -15,7 +15,7 @@ export default function AchievementToasts() {
   useEffect(() => {
     if (!current) return;
     burst({ x: 0.85, y: 0.85 }, current === "head-baker" ? 2 : 0.6);
-    sfx(current === "head-baker" ? "fanfare" : "ding");
+    sfx(current === "head-baker" ? "fanfare" : "bell");
     const id = window.setTimeout(dismiss, 4200);
     return () => window.clearTimeout(id);
   }, [current, dismiss]);
@@ -25,13 +25,13 @@ export default function AchievementToasts() {
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-4 bottom-4 z-[110] flex justify-end sm:bottom-6 sm:right-6"
+      className="pointer-events-none fixed inset-x-4 top-20 z-[110] flex justify-end sm:left-auto sm:right-6 sm:top-24"
     >
       <AnimatePresence mode="wait">
         {a && (
           <motion.div
             key={a.id}
-            initial={{ opacity: 0, y: 60, scale: 0.8, rotate: -4 }}
+            initial={{ opacity: 0, y: -40, scale: 0.8, rotate: -4 }}
             animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
             exit={{ opacity: 0, x: 80, transition: { duration: 0.3 } }}
             transition={{ type: "spring", stiffness: 300, damping: 22 }}

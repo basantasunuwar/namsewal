@@ -1332,6 +1332,24 @@ const VIEWS: Record<CameraView, [number, number]> = {
 };
 
 /** Eases the camera so bigger cakes fit, and glides between preset views. */
+/**
+ * OrbitControls sets touch-action: none, so a swipe that starts on the cake
+ * could never scroll the page on phones. pan-y hands vertical swipes back
+ * to the browser; sideways drags still turn the cake.
+ */
+function TouchScroll() {
+  const gl = useThree((s) => s.gl);
+  useEffect(() => {
+    if (!matchMedia("(pointer: coarse)").matches) return;
+    const el = gl.domElement;
+    const set = () => (el.style.touchAction = "pan-y");
+    set();
+    const t = window.setTimeout(set, 0);
+    return () => window.clearTimeout(t);
+  }, [gl]);
+  return null;
+}
+
 function Rig({
   tiers,
   weight,
@@ -1564,6 +1582,7 @@ export default function Cake3D({
             maxPolarAngle={1.42}
             target={[0, 0.1, 0]}
           />
+          <TouchScroll />
         </>
       ) : (
         <Spinner speed={autoRotate ? 0.35 : 0}>

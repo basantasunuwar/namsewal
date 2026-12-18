@@ -91,10 +91,7 @@ export default function PrintedMenu({
                     </button>
                   </div>
                 </div>
-                <div
-                  className="flex-1 overflow-y-auto px-4 pb-6"
-                  data-lenis-prevent
-                >
+                <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-6">
                   <motion.div
                     className="mx-auto max-w-3xl"
                     initial={{ y: 30, opacity: 0 }}

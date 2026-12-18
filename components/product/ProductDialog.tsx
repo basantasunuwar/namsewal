@@ -7,14 +7,13 @@ import { useEffect, useRef, useState } from "react";
 import {
   IconArrowLeft,
   IconArrowRight,
-  IconBrandMessenger,
-  IconBrandWhatsapp,
+  IconShoppingBag,
   IconSparkles,
   IconX,
 } from "@tabler/icons-react";
 import { CUSTOMIZATION_FEE, type Product } from "@/data/catalog";
 import { cn } from "@/lib/utils";
-import { messengerLink, productMessage, whatsappLink } from "@/lib/order";
+import { useCheckout } from "@/lib/store/checkout";
 import { BRANCH_IDS } from "@/data/branches";
 import { BranchToggle, Price, branchLabel, useBranch } from "./BranchPrice";
 import { npr } from "@/lib/time";
@@ -96,12 +95,25 @@ export default function ProductDialog({
     product?.onlyAt?.length && !product.onlyAt.includes(branch)
       ? product.onlyAt[0]
       : branch;
-  const wa = product
-    ? whatsappLink(
-        orderFrom,
-        productMessage(product, orderFrom, cake ? size : 1),
-      )
-    : null;
+  const orderNow = () => {
+    if (!product) return;
+    useCheckout.getState().start(
+      [
+        {
+          id: product.id,
+          name: product.name,
+          image: product.image.src,
+          unit: product.unit,
+          prices: product.prices,
+          onlyAt: product.onlyAt,
+          qty: cake ? size : 1,
+        },
+      ],
+      "product",
+      orderFrom,
+    );
+  };
+  const now = product?.prices[orderFrom];
   const fee = CUSTOMIZATION_FEE[branch];
 
   return (
@@ -116,10 +128,9 @@ export default function ProductDialog({
           role="dialog"
           aria-modal="true"
           aria-labelledby="product-title"
-          data-lenis-prevent
         >
           <motion.div
-            className="relative grid max-h-[92svh] w-full max-w-5xl overflow-y-auto rounded-t-[2rem] bg-cocoa-900 sm:rounded-[2rem] md:grid-cols-[1.2fr_1fr] md:overflow-hidden"
+            className="relative grid max-h-[92svh] w-full max-w-5xl overflow-y-auto overscroll-contain rounded-t-[2rem] bg-cocoa-900 sm:rounded-[2rem] md:grid-cols-[1.2fr_1fr] md:overflow-hidden"
             initial={{ y: 60, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 60, opacity: 0 }}
@@ -192,7 +203,7 @@ export default function ProductDialog({
               )}
             </motion.div>
 
-            <div className="flex flex-col gap-6 p-7 sm:p-10">
+            <div className="flex flex-col gap-6 p-7 sm:p-10 md:max-h-[92svh] md:overflow-y-auto md:overscroll-contain">
               <div>
                 {product.extra ? (
                   <p className="eyebrow">
@@ -346,44 +357,44 @@ export default function ProductDialog({
                   )}
               </div>
               <div className="mt-auto flex flex-col gap-3">
-                {!product.extra && (
-                  <Link
-                    href={`/build?sponge=${product.sponge ?? "vanilla"}${cake ? `&weight=${size}` : ""}`}
-                    className="btn-primary py-4"
-                  >
-                    <IconSparkles size={18} /> Customise in the Cake Studio
-                  </Link>
-                )}
-                <SelectButton
-                  p={product}
-                  variant="wide"
-                  qty={cake ? size : 1}
-                />
+                <button
+                  type="button"
+                  onClick={orderNow}
+                  className="btn-primary py-4 text-base"
+                >
+                  <IconShoppingBag size={19} /> Order now
+                  {now !== undefined && (
+                    <span className="font-normal opacity-70">
+                      · {npr(priceAt(now))}
+                    </span>
+                  )}
+                </button>
                 {orderFrom !== branch && (
-                  <p className="text-sm text-cream-50/60">
-                    Order from our {branchLabel(orderFrom)} branch:
+                  <p className="text-center text-xs text-cream-50/55">
+                    Made at our {branchLabel(orderFrom)} branch.
                   </p>
                 )}
-                <div className="grid grid-cols-2 gap-3">
-                  {wa && (
-                    <a
-                      href={wa}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="btn-ghost"
+                <div
+                  className={cn("grid gap-3", !product.extra && "grid-cols-2")}
+                >
+                  <SelectButton
+                    p={product}
+                    variant="wide"
+                    qty={cake ? size : 1}
+                  />
+                  {!product.extra && (
+                    <Link
+                      href={`/build?sponge=${product.sponge ?? "vanilla"}${cake ? `&weight=${size}` : ""}`}
+                      className="btn-ghost py-4"
                     >
-                      <IconBrandWhatsapp size={18} /> WhatsApp
-                    </a>
+                      <IconSparkles size={18} /> Customise
+                    </Link>
                   )}
-                  <a
-                    href={messengerLink()}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn-ghost"
-                  >
-                    <IconBrandMessenger size={18} /> Messenger
-                  </a>
                 </div>
+                <p className="text-center text-[11px] leading-relaxed text-cream-50/45">
+                  Order here in a few taps. We send it to the bakery on WhatsApp
+                  or Messenger, where they confirm the final price.
+                </p>
               </div>
             </div>
 

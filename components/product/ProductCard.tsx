@@ -24,9 +24,6 @@ export default function ProductCard({
   const fee = CUSTOMIZATION_FEE[branch];
   return (
     <div className="group/pc relative h-full transition-transform duration-500 ease-out-expo hover:-translate-y-1.5 active:scale-[0.98]">
-      <div className="absolute right-3 top-3 z-10">
-        <SelectButton p={p} />
-      </div>
       <TiltCard max={6} className="h-full rounded-3xl">
         <button
           type="button"
@@ -100,6 +97,11 @@ export default function ProductCard({
           </div>
         </button>
       </TiltCard>
+      {/* After the card and lifted forward: a tilting 3D card must never
+          cover it (Safari ignores z-index against 3D transforms). */}
+      <div className="absolute right-3 top-3 z-20 [transform:translateZ(80px)]">
+        <SelectButton p={p} />
+      </div>
     </div>
   );
 }

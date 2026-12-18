@@ -56,7 +56,7 @@ const jsonLd = branches.map((b) => ({
   "@context": "https://schema.org",
   "@type": "Bakery",
   name: b.name,
-  image: `${SITE_URL}/brand/logo-1200.jpg`,
+  image: `${SITE_URL}/brand/namsewal-logo-1200.jpg`,
   url: `${SITE_URL}/branches`,
   telephone: b.phones[0],
   email: b.email,

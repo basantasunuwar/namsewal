@@ -24,7 +24,7 @@ import {
   IconX,
   type Icon,
 } from "@tabler/icons-react";
-import { branches, getBranch } from "@/data/branches";
+import { branches, getBranch, type BranchId } from "@/data/branches";
 import { lowest } from "@/data/prices";
 import {
   FILLINGS,
@@ -39,15 +39,15 @@ import {
   MINI_FACTOR,
   WEIGHTS,
   isMini,
-  priceOf,
   scatter,
   sizedPrice,
   type CakeConfig,
   type Shape,
+  type OrderDetails,
   type ToppingKind,
   type Weight,
 } from "@/data/builder";
-import { haptic, sfx } from "@/lib/fx";
+import { haptic, sfx, type Sfx } from "@/lib/fx";
 import { useAchievements } from "@/lib/store/achievements";
 import { useUI } from "@/lib/store/ui";
 import { clockLabel, formatHours, longDate, nepalDate, npr } from "@/lib/time";
@@ -64,7 +64,7 @@ const LocationPicker = dynamic(() => import("./LocationPicker"), {
 type Update = (patch: Partial<CakeConfig>) => void;
 type StepProps = { c: CakeConfig; update: Update };
 
-const tap = (kind: "pop" | "tick" | "whisk" = "tick") => {
+const tap = (kind: Sfx = "tick") => {
   sfx(kind);
   haptic(8);
 };
@@ -446,7 +446,7 @@ export function SpongeStep({ c, update }: StepProps) {
             selected={c.sponge === s.id}
             onClick={() => {
               update({ sponge: s.id });
-              tap("whisk");
+              tap("pop");
             }}
           >
             <Crumb color={s.color} />
@@ -479,7 +479,7 @@ export function FillingStep({ c, update }: StepProps) {
           selected={c.filling === f.id}
           onClick={() => {
             update({ filling: f.id });
-            tap("whisk");
+            tap("pop");
           }}
           className="flex items-center gap-4"
         >
@@ -514,7 +514,7 @@ export function FrostingStep({ c, update }: StepProps) {
   const pick = (id: string) => {
     update({ frosting: id });
     addColour(id);
-    tap("pop");
+    tap("pipe");
   };
   const custom = !FROSTINGS.some((f) => f.id === c.frosting);
   const current =
@@ -639,7 +639,7 @@ export function ToppingsStep({ c, update }: StepProps) {
       // Add only the extra helpings, so pieces already on the cake stay put.
       const extra = Array.from({ length: n - have }, () => scatter(kind));
       update({ toppings: [...c.toppings, ...extra.flat()] });
-      tap("pop");
+      tap(kind === "sprinkles" ? "sprinkle" : "pop");
     } else {
       const mine = c.toppings
         .map((t, i) => (t.kind === kind ? i : -1))
@@ -896,7 +896,7 @@ export function MessageStep({ c, update }: StepProps) {
               type="button"
               onClick={() => {
                 update({ message: m });
-                tap();
+                tap("pipe");
               }}
               className={cn(
                 "rounded-full border px-3.5 py-1.5 text-xs transition-colors",
@@ -930,7 +930,17 @@ export function PickupStep({
   c,
   update,
   showErrors,
-}: StepProps & { showErrors?: boolean }) {
+  priceFor,
+  priceLabel = "This cake",
+}: {
+  c: OrderDetails;
+  update: (patch: Partial<OrderDetails>) => void;
+  showErrors?: boolean;
+  /** Price of this order at a branch; null = not sold there,
+   * undefined = the branch confirms the price. */
+  priceFor: (b: BranchId) => number | null | undefined;
+  priceLabel?: string;
+}) {
   const setUIBranch = useUI((s) => s.setBranch);
   const dateInput = useRef<HTMLInputElement>(null);
   const openCalendar = () => {
@@ -943,8 +953,9 @@ export function PickupStep({
   const min = nepalDate(LEAD_DAYS);
   const quick = Array.from({ length: 4 }, (_, i) => nepalDate(LEAD_DAYS + i));
   const date = c.date && c.date >= min ? c.date : "";
-  const totals = branches.map((b) => priceOf({ ...c, branch: b.id }).total);
-  const cheapest = Math.min(...totals);
+  const totals = branches.map((b) => priceFor(b.id));
+  const known = totals.filter((t): t is number => typeof t === "number");
+  const cheapest = known.length ? Math.min(...known) : 0;
   const modes = [
     {
       v: false,
@@ -1025,8 +1036,9 @@ export function PickupStep({
           className="grid grid-cols-2 gap-3"
         >
           {branches.map((b, i) => {
-            const extra = totals[i] - cheapest;
-            const cannot = !!c.delivery && !b.delivery;
+            const total = totals[i];
+            const extra = typeof total === "number" ? total - cheapest : 0;
+            const cannot = (!!c.delivery && !b.delivery) || total === null;
             return (
               <Choice
                 key={b.id}
@@ -1059,11 +1071,15 @@ export function PickupStep({
                 )}
                 <span className="mt-auto flex items-end justify-between gap-2 border-t border-cream-50/10 pt-3">
                   <span className="text-[10px] uppercase tracking-[0.18em] text-cream-50/40">
-                    This cake
+                    {priceLabel}
                   </span>
                   <span className="text-right">
                     <span className="block text-sm font-semibold text-caramel-300">
-                      {npr(totals[i])}
+                      {total === null
+                        ? "Not sold here"
+                        : total === undefined
+                          ? "Ask us"
+                          : npr(total)}
                     </span>
                     {extra > 0 && (
                       <span className="block text-[10px] text-cream-50/45">

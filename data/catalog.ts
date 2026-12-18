@@ -1,7 +1,7 @@
 // Server-side catalogue built from categoryData.ts + generated image metadata.
 // Import only from server components; pass the plain objects to clients.
 
-import type { BranchId } from "./branches";
+import { BRANCH_IDS, type BranchId } from "./branches";
 import {
   MENU_BOARD,
   PRICE_LIST,
@@ -298,8 +298,10 @@ export type BoardRow = {
   per: Per;
   /** Some designs cost more: show "from". */
   from?: boolean;
-  /** Sold only at the branches that have a price (MENU_BOARD items). */
+  /** Not sold everywhere: only at the branches that have a price. */
   exclusive: boolean;
+  /** Orderable menu item (MENU_BOARD rows): basket id, unit, thumbnail. */
+  item?: { id: string; unit: Unit; image: string };
 };
 
 export type BoardSection = {
@@ -307,6 +309,8 @@ export type BoardSection = {
   title: string;
   per: Per;
   rows: BoardRow[];
+  /** Served at the shop only: listed, but not ordered on the site. */
+  inShop?: boolean;
 };
 
 /** The printed-style menu: photographed collections first, then MENU_BOARD. */
@@ -339,18 +343,36 @@ export function menuBoard(): BoardSection[] {
       id: s.id,
       title: s.title,
       per: s.per,
+      inShop: s.orderable === false,
       rows: s.items.map((i) => ({
         name: i.name,
         note: i.note,
         price: i.price,
         per: i.per ?? s.per,
         image: extraImage(i),
-        exclusive: true,
+        exclusive: soldAt(i).length < BRANCH_IDS.length,
+        item:
+          s.orderable === false
+            ? undefined
+            : {
+                // the slug matches the photo card in "Cake designs"
+                id:
+                  i.slug ??
+                  `${s.id}-${i.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+                unit: ((i.per ?? s.per) === "lb"
+                  ? "per_lb"
+                  : "per_piece") as Unit,
+                image: extraImage(i)?.src ?? "/brand/namsewal-logo.jpg",
+              },
       })),
     })),
   ];
   return sections.filter((s) => s.rows.length > 0);
 }
+
+/** Branches that sell a menu-board item. */
+const soldAt = (i: (typeof MENU_BOARD)[number]["items"][number]) =>
+  i.soldAt ?? pricedAt(i.price);
 
 function extraImage(i: (typeof MENU_BOARD)[number]["items"][number]) {
   if (!i.slug) return undefined;
@@ -381,7 +403,7 @@ export const extraProducts = (): Product[] =>
           unit,
           customizable: unit === "per_lb",
           image: { ...image, alt: name },
-          onlyAt: pricedAt(i.price),
+          onlyAt: soldAt(i).length < BRANCH_IDS.length ? soldAt(i) : undefined,
           credit: i.photo ? undefined : STOCK[i.slug]?.credit,
           extra: true,
         },

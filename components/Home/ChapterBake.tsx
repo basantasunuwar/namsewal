@@ -164,7 +164,7 @@ function Strip({ categories }: { categories: CategoryCardData[] }) {
               start: "top top",
               end: () => `+=${distance()}`,
               pin: true,
-              scrub: 0.8,
+              scrub: 0.6,
               invalidateOnRefresh: true,
               onUpdate: (self) => setProgress(self.progress),
             },

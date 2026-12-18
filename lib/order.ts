@@ -1,10 +1,4 @@
-import {
-  DEFAULT_BRANCH,
-  getBranch,
-  SOCIAL,
-  type BranchId,
-} from "@/data/branches";
-import type { Product } from "@/data/catalog";
+import { getBranch, SOCIAL, type BranchId } from "@/data/branches";
 import { linePrice, type CartItem } from "./store/cart";
 import {
   FILLINGS,
@@ -17,9 +11,9 @@ import {
   priceOf,
   toppingList,
   type CakeConfig,
+  type OrderDetails,
   MINI_FACTOR,
   servesFor,
-  sizedPrice,
   weightLabel,
 } from "@/data/builder";
 import { distanceKm, kmLabel, mapsPin } from "./geo";
@@ -34,39 +28,6 @@ export function whatsappLink(branchId: BranchId, text: string) {
 
 export const messengerLink = () => SOCIAL.messenger;
 
-export function productMessage(
-  p: Pick<Product, "name" | "prices" | "unit" | "id">,
-  branch: BranchId = DEFAULT_BRANCH,
-  /** Chosen size in lb for cakes, count otherwise. */
-  qty = 1,
-) {
-  const b = getBranch(branch);
-  const each = p.prices[branch];
-  const cake = p.unit === "per_lb";
-  const serves = cake ? servesFor(qty) : undefined;
-  const size = cake
-    ? `${weightLabel(qty)}${isMini(qty) ? " mini cake" : ""}${serves ? ` (${serves.toLowerCase()})` : ""}`
-    : `${qty} ${qty === 1 ? "piece" : "pieces"}`;
-  const price =
-    each === undefined
-      ? `please let me know the ${b.city} price`
-      : cake
-        ? `${npr(sizedPrice(each, qty))} (${isMini(qty) ? `mini, about ${Math.round(MINI_FACTOR * 100)}% of ${npr(each)}/lb` : `${npr(each)}/lb × ${qty} lb`}, ${b.city} price)`
-        : `${npr(each * qty)} (${npr(each)} each, ${b.city} price)`;
-  return [
-    `Hi Namsewal Bakery ${b.city}! I'd like to order:`,
-    "",
-    `*${p.name}* (ref ${p.id})`,
-    `Size: ${size}`,
-    `Estimated price: ${price}`,
-    "",
-    "Pickup or delivery: ",
-    "Date & time: ",
-    "",
-    "Please confirm the final price and availability. Thank you!",
-  ].join("\n");
-}
-
 /** Short reference so the bakery and the customer can talk about one order. */
 export function orderRef(now = new Date()) {
   const d = now.toISOString().slice(2, 10).replace(/-/g, "");
@@ -74,11 +35,103 @@ export function orderRef(now = new Date()) {
   return `NB-${d}-${r}`;
 }
 
+type Line = string | false | null | undefined;
+const join = (lines: Line[]) =>
+  lines.filter((l): l is string => typeof l === "string").join("\n");
+
+/** The "*Order details*" block shared by every order message. */
+function detailLines(d: OrderDetails): Line[] {
+  const branch = getBranch(d.branch);
+  const when = [d.date && longDate(d.date), d.time && clockLabel(d.time)]
+    .filter(Boolean)
+    .join(", ");
+  return [
+    "*Order details*",
+    d.name?.trim() ? `Name: ${d.name.trim()}` : null,
+    `Order type: ${d.delivery ? "Home delivery" : "Pickup at the bakery"}`,
+    `Branch: ${branch.city}`,
+    `${d.delivery ? "Delivery" : "Pickup"} date & time: ${when || "to be agreed"}`,
+    d.delivery &&
+      `Delivery address: ${d.address?.trim() || (d.location ? "see map pin" : "I'll share it here")}`,
+    d.delivery && d.location
+      ? `Map pin: ${mapsPin(d.location)}${branch.geo ? ` (about ${kmLabel(distanceKm(branch.geo, d.location))} from the ${branch.city} branch)` : ""}`
+      : null,
+    d.delivery && d.location?.label ? `Pin area: ${d.location.label}` : null,
+  ];
+}
+
+/** Size / count wording for one menu item ("2 lb (serves 8–12)"). */
+const PLURAL: Record<string, string> = { glass: "glasses" };
+export function sizeLabel(i: Pick<CartItem, "unit" | "qty" | "per">) {
+  if (i.unit !== "per_lb") {
+    const w = i.per && i.per !== "lb" ? i.per : "piece";
+    return `${i.qty} ${i.qty === 1 ? w : (PLURAL[w] ?? `${w}s`)}`;
+  }
+  const serves = servesFor(i.qty);
+  return `${weightLabel(i.qty)}${isMini(i.qty) ? " mini cake" : ""}${serves ? ` (${serves.toLowerCase()})` : ""}`;
+}
+
+/**
+ * An order for menu items (one cake from its page, or the whole order
+ * list), in the same standard layout as the Studio order.
+ */
+export function menuOrderMessage(
+  items: Pick<CartItem, "id" | "name" | "unit" | "qty" | "prices">[],
+  d: OrderDetails,
+  ref?: string,
+) {
+  const branch = getBranch(d.branch);
+  let total = 0;
+  let complete = true;
+  const lines = items.flatMap((i, n) => {
+    const each = i.prices[d.branch];
+    let price: string;
+    if (each === undefined) {
+      complete = false;
+      price = "price to confirm";
+    } else {
+      const sum = linePrice(i, each);
+      total += sum;
+      price =
+        i.unit === "per_lb"
+          ? `${npr(sum)} (${isMini(i.qty) ? `mini, about ${Math.round(MINI_FACTOR * 100)}% of ${npr(each)}/lb` : `${npr(each)}/lb × ${i.qty} lb`})`
+          : `${npr(sum)} (${npr(each)} each)`;
+    }
+    return [
+      `${n + 1}. ${i.name} (ref ${i.id})`,
+      `    ${sizeLabel(i)} · ${price}`,
+    ];
+  });
+  return join([
+    `*NEW ORDER* · Namsewal Bakery ${branch.city}`,
+    ref ? `Ref: ${ref}` : null,
+    "",
+    ...detailLines(d),
+    "",
+    `*${items.length === 1 ? "Item" : `Items (${items.length})`}*`,
+    ...lines,
+    d.notes?.trim() ? `Notes / message on cake: ${d.notes.trim()}` : null,
+    "",
+    `*Estimate (${branch.city} prices)*`,
+    d.delivery &&
+      "Delivery charge: will be added to the total (please confirm the amount)",
+    `*Estimated total: ${npr(total)}${complete ? "" : " + items to confirm"}${d.delivery ? " + delivery charge" : ""}*`,
+    "",
+    "Please confirm the final price and availability. Thank you!",
+  ]);
+}
+
 /**
  * The Cake Studio order, laid out the same way every time so the bakery can
  * read it at a glance. WhatsApp shows *text* in bold.
  */
-export function cakeSummary(c: CakeConfig, ref?: string, withPicture = false) {
+export function cakeSummary(
+  c: CakeConfig,
+  ref?: string,
+  withPicture = false,
+  /** Link to the design page (/cake?d=…): the chat shows its picture. */
+  link?: string,
+) {
   const label = <T extends { id: string | number; label: string }>(
     list: T[],
     id: string | number,
@@ -90,25 +143,12 @@ export function cakeSummary(c: CakeConfig, ref?: string, withPicture = false) {
   const frosting = FROSTINGS.some((f) => f.id === c.frosting)
     ? label(FROSTINGS, c.frosting)
     : `Custom colour (${c.frosting})`;
-  const when = [c.date && longDate(c.date), c.time && clockLabel(c.time)]
-    .filter(Boolean)
-    .join(", ");
-
-  const lines: (string | false | null | undefined)[] = [
+  const lines: Line[] = [
     `*CUSTOM CAKE ORDER* · Namsewal Bakery ${branch.city}`,
     ref ? `Ref: ${ref}` : null,
+    link ? `🎂 See my cake design: ${link}` : null,
     "",
-    "*Order details*",
-    c.name?.trim() ? `Name: ${c.name.trim()}` : null,
-    `Order type: ${c.delivery ? "Home delivery" : "Pickup at the bakery"}`,
-    `Branch: ${branch.city}`,
-    `${c.delivery ? "Delivery" : "Pickup"} date & time: ${when || "to be agreed"}`,
-    c.delivery &&
-      `Delivery address: ${c.address?.trim() || (c.location ? "see map pin" : "I'll share it here")}`,
-    c.delivery && c.location
-      ? `Map pin: ${mapsPin(c.location)}${branch.geo ? ` (about ${kmLabel(distanceKm(branch.geo, c.location))} from the ${branch.city} branch)` : ""}`
-      : null,
-    c.delivery && c.location?.label ? `Pin area: ${c.location.label}` : null,
+    ...detailLines(c),
     "",
     "*Cake*",
     `Shape: ${label(SHAPES, c.shape)}${c.tiers > 1 ? `, ${c.tiers} tiers` : ", single tier"}`,
@@ -129,44 +169,10 @@ export function cakeSummary(c: CakeConfig, ref?: string, withPicture = false) {
     "",
     withPicture
       ? "A picture of my cake design is attached."
-      : "I'll send a picture of my cake design in this chat.",
+      : link
+        ? "The picture of my cake design is in the link above."
+        : "The full design is listed above (I may send a picture too).",
     "Please confirm the final price and availability. Thank you!",
   ];
-  return lines.filter((l): l is string => typeof l === "string").join("\n");
-}
-
-/** One message for a whole order list (several cakes at once). */
-export function cartMessage(items: CartItem[], branch: BranchId) {
-  const b = getBranch(branch);
-  let total = 0;
-  let complete = true;
-  const lines = items.map((i, n) => {
-    const each = i.prices[branch];
-    const qty =
-      i.unit === "per_lb"
-        ? `${weightLabel(i.qty)}${isMini(i.qty) ? " mini" : ""}`
-        : `${i.qty} ${i.qty === 1 ? "piece" : "pieces"}`;
-    if (each === undefined) {
-      complete = false;
-      return `${n + 1}. ${i.name} (ref ${i.id}): ${qty}, price to confirm`;
-    }
-    const sum = linePrice(i, each);
-    total += sum;
-    const basis =
-      i.unit === "per_lb"
-        ? `${npr(each)}/lb${isMini(i.qty) ? `, mini ${Math.round(MINI_FACTOR * 100)}%` : ""}`
-        : `× ${npr(each)}`;
-    return `${n + 1}. ${i.name} (ref ${i.id}): ${qty} (${basis}) = ${npr(sum)}`;
-  });
-  return [
-    `Hi Namsewal Bakery ${b.city}! I'd like to order:`,
-    "",
-    ...lines,
-    "",
-    `Estimated total: ${npr(total)}${complete ? "" : " + items to confirm"} (${b.city} prices)`,
-    "Pickup or delivery: ",
-    "Date & time: ",
-    "",
-    "Please confirm the final price and availability. Thank you!",
-  ].join("\n");
+  return join(lines);
 }

@@ -114,7 +114,7 @@ function GreetBack() {
         0.6,
       );
     haptic([14, 40, 22]);
-    sfx("ding");
+    sfx("shopbell");
     setHolding(false);
     setSaid(true);
     unlock("warm-welcome");

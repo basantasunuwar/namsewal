@@ -6,7 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion } from "framer-motion";
 import { useRef } from "react";
 import { useAchievements } from "@/lib/store/achievements";
-import { sfx } from "@/lib/fx";
+import { sfx, type Sfx } from "@/lib/fx";
 import { ART, BOX, type ArtKey } from "./ingredientArt";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -482,10 +482,24 @@ export default function ChapterIngredients() {
             start: "top top",
             end: "+=560%",
             pin: true,
-            scrub: 1,
+            scrub: 0.6,
             invalidateOnRefresh: true,
           },
         });
+
+        // Foley on cue: only while scrolling forward at a normal pace, so
+        // scrolling back, flinging or a Back-button jump stays quiet.
+        const cue = (k: Sfx, at: number) =>
+          tl.call(
+            () => {
+              const st = tl.scrollTrigger;
+              if (!st || st.direction !== 1) return;
+              if (Math.abs(st.getVelocity()) > 3500) return;
+              sfx(k);
+            },
+            [],
+            at,
+          );
 
         const bump = (at: number, d = 5) =>
           tl.to(
@@ -606,7 +620,7 @@ export default function ChapterIngredients() {
             2.86,
           )
           .to(crack, { strokeDashoffset: 0.55, duration: 0.03 }, 2.9)
-          .call(() => sfx("pop"), [], 2.9)
+
           .to(
             a("egg"),
             {
@@ -817,7 +831,7 @@ export default function ChapterIngredients() {
             },
             9.83,
           )
-          .call(() => sfx("pop"), [], 9.84)
+
           .fromTo(
             layer("splat"),
             { opacity: 0, scale: 0.4, transformOrigin: "50% 50%" },
@@ -864,6 +878,20 @@ export default function ChapterIngredients() {
           { strokeDashoffset: 0, duration: 0.8, ease: "power1.inOut" },
           10.7,
         );
+
+        // ---- the sounds of it all
+        [0, 1.9, 4.0, 5.6, 7.0, 8.6].forEach((at) => cue("whoosh", at + 0.08));
+        cue("flour", 0.86);
+        cue("eggtap", 2.82);
+        cue("eggcrack", 2.9);
+        cue("eggplop", 3.72);
+        cue("butter", 4.98);
+        cue("melt", 5.24);
+        [6.58, 6.67, 6.76].forEach((at) => cue("cube", at));
+        cue("sieve", 7.72);
+        cue("cherry", 9.5);
+        cue("crush", 9.83);
+        cue("whisk", 10.5);
 
         // ---- copy lines follow the story
         [0, 1.9, 4.0, 8.6].forEach((t, i) =>

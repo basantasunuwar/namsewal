@@ -11,6 +11,7 @@ import {
 } from "@/components/product/BranchPrice";
 import CategoryVisit from "@/components/product/CategoryVisit";
 import ProductGrid from "@/components/product/ProductGrid";
+import StudioPromo from "@/components/studio/StudioPromo";
 import PageHero from "@/components/ui/PageHero";
 import { FadeIn, TiltCard } from "@/components/ui/motion";
 import { catalog, CUSTOMIZATION_FEE, getCategory } from "@/data/catalog";
@@ -131,6 +132,8 @@ export default function CategoryPage({ params }: Props) {
           products={c.products.map((p) => ({ ...p, sponge: c.sponge }))}
         />
       </section>
+
+      <StudioPromo sponge={c.sponge} />
 
       <section
         className="border-t border-cream-50/10 bg-cocoa-950 py-24"

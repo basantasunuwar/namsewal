@@ -3,6 +3,7 @@ import MenuTabs from "@/components/product/MenuTabs";
 import PrintedMenu from "@/components/product/PrintedMenu";
 import { branches } from "@/data/branches";
 import PageHero from "@/components/ui/PageHero";
+import StudioPromo from "@/components/studio/StudioPromo";
 import { allProducts, catalog, extraProducts, menuBoard } from "@/data/catalog";
 
 export const metadata: Metadata = {
@@ -43,13 +44,15 @@ export default function MenuPage() {
             ))}
         </div>
       </PageHero>
-      <div className="container-x pb-32">
+      <div className="container-x pb-16">
+        <StudioPromo variant="strip" className="mb-8" />
         <MenuTabs
           sections={menuBoard()}
           categories={categories}
           products={products}
         />
       </div>
+      <StudioPromo />
     </>
   );
 }

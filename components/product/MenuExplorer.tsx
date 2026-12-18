@@ -2,7 +2,9 @@
 
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import { useDeferredValue, useMemo, useState } from "react";
-import { IconSearch, IconX } from "@tabler/icons-react";
+import Link from "next/link";
+import { IconSearch, IconSparkles, IconX } from "@tabler/icons-react";
+import StudioPromo from "../studio/StudioPromo";
 import { cn } from "@/lib/utils";
 import { BranchToggle, useBranch } from "./BranchPrice";
 import ProductCard from "./ProductCard";
@@ -187,6 +189,17 @@ export default function MenuExplorer({
         className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4"
       >
         <AnimatePresence mode="popLayout">
+          {list.length > 0 && (
+            <motion.li
+              key="studio-tile"
+              layout
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+            >
+              <StudioPromo variant="tile" />
+            </motion.li>
+          )}
           {list.map((p, i) => (
             <motion.li
               key={p.id}
@@ -209,6 +222,9 @@ export default function MenuExplorer({
             Try another search, or design exactly what you want in the Cake
             Studio.
           </p>
+          <Link href="/build" className="btn-primary mt-6">
+            <IconSparkles size={18} /> Design your own cake
+          </Link>
         </div>
       )}
 

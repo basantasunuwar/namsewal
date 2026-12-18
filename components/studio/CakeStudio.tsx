@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -8,16 +9,11 @@ import {
   IconArrowForwardUp,
   IconArrowLeft,
   IconArrowRight,
-  IconBrandMessenger,
-  IconBrandWhatsapp,
   IconCheck,
-  IconCopy,
   IconDeviceFloppy,
   IconDice5,
-  IconDownload,
   IconHandFinger,
   IconPencil,
-  IconPhoto,
   IconRefresh,
   IconX,
   IconRotate360,
@@ -31,6 +27,7 @@ import {
   defaultConfig,
   SHAPES,
   SPONGES,
+  TOPPINGS,
   CAKE_SIZES,
   STEPS,
   TIERS,
@@ -43,6 +40,7 @@ import {
   scatter,
   toppingList,
   type CakeConfig,
+  type FillingId,
   type SpongeId,
   type StepId,
   type Weight,
@@ -50,12 +48,8 @@ import {
 } from "@/data/builder";
 import { burst, haptic, sfx } from "@/lib/fx";
 import { useMounted } from "@/lib/hooks";
-import {
-  cakeSummary,
-  messengerLink,
-  orderRef,
-  whatsappLink,
-} from "@/lib/order";
+import { designUrl } from "@/lib/design";
+import { cakeSummary, orderRef } from "@/lib/order";
 import { useAchievements } from "@/lib/store/achievements";
 import { useBuilder } from "@/lib/store/builder";
 import { useUI } from "@/lib/store/ui";
@@ -65,8 +59,9 @@ import { cn } from "@/lib/utils";
 import CakeStage from "../cake/CakeStage";
 import type { CameraView } from "../three/Cake3D";
 import { Ticker } from "../ui/motion";
-import { canShareFiles, downloadCakeCard, shareCakeCard } from "./exportCard";
+import { downloadCakeCard, shareCakeCard } from "./exportCard";
 import PipingProgress, { STEP_ICONS } from "./PipingProgress";
+import SendOrder from "../order/SendOrder";
 import {
   FillingStep,
   FrostingStep,
@@ -149,15 +144,6 @@ function ToolButton({
   );
 }
 
-/** "9779814306104" → the branch's own formatted number, for the hint. */
-const waDisplay = (id: BranchId) => {
-  const b = getBranch(id);
-  return (
-    b.phones.find((p) => p.replace(/\D/g, "") === b.whatsapp) ??
-    (b.whatsapp ? `+${b.whatsapp}` : "")
-  );
-};
-
 function Review({
   c,
   stage,
@@ -167,73 +153,22 @@ function Review({
   stage: React.RefObject<HTMLDivElement>;
   onEdit: (i: number) => void;
 }) {
-  const unlock = useAchievements((s) => s.unlock);
   const save = useBuilder((s) => s.save);
   const ref = useMemo(() => orderRef(), []);
-  // One share sheet (picture + order) on phones; computers get two clear
-  // steps instead, since their share sheets rarely offer WhatsApp.
-  const share = useMemo(
-    () => canShareFiles() && matchMedia("(pointer: coarse)").matches,
-    [],
-  );
-  const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState({ text: false, picture: false });
   const [toast, setToast] = useState<string | null>(null);
   const price = priceOf(c);
-  const text = cakeSummary(c, ref);
-  const wa = whatsappLink(c.branch, text);
+  // The message links to a page showing this exact cake: WhatsApp and
+  // Messenger put its picture in the chat as the link preview.
+  const mounted = useMounted();
+  const link = mounted ? designUrl(window.location.origin, c, ref) : undefined;
+  const text = cakeSummary(c, ref, false, link);
   const branch = getBranch(c.branch);
   const tops = toppingList(c);
 
   const say = (m: string) => {
     setToast(m);
     window.setTimeout(() => setToast(null), 3200);
-  };
-  const celebrate = () => {
-    unlock("order-up");
-    burst({ x: 0.5, y: 0.7 }, 1.4);
-    sfx("fanfare");
-  };
-  const copy = async (t: string) => {
-    try {
-      await navigator.clipboard.writeText(t);
-      return true;
-    } catch {
-      return false;
-    }
-  };
-
-  /** Phones: one share sheet with the picture and the order together. */
-  const sharePictureAndOrder = async () => {
-    if (!stage.current) return;
-    setBusy(true);
-    try {
-      const full = cakeSummary(c, ref, true);
-      await copy(full); // some apps drop the caption; it's on the clipboard too
-      const ok = await shareCakeCard(stage.current, c, full, ref);
-      if (ok) {
-        setDone({ text: true, picture: true });
-        celebrate();
-      }
-    } catch {
-      say("Couldn't open sharing. Use the buttons below instead.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const savePicture = async () => {
-    if (!stage.current) return;
-    setBusy(true);
-    try {
-      await downloadCakeCard(stage.current, c, ref);
-      setDone((d) => ({ ...d, picture: true }));
-      say("Picture saved. Attach it in the same WhatsApp chat.");
-    } finally {
-      setBusy(false);
-    }
   };
 
   const rows: [StepId, string, string][] = [
@@ -348,141 +283,49 @@ function Review({
         </p>
       </div>
 
-      {/* sending */}
-      <section className="rounded-2xl border border-caramel-400/30 bg-caramel-400/[0.06] p-4 sm:p-5">
-        <div className="flex items-baseline justify-between gap-3">
-          <h3 className="font-display text-xl">Send to {branch.city} branch</h3>
+      {/* place the order: same flow as the menu checkout */}
+      <section className="rounded-2xl border border-caramel-400/30 bg-caramel-400/[0.05] p-4 sm:p-5">
+        <div className="mb-4 flex items-baseline justify-between gap-3">
+          <h3 className="font-display text-xl">Place your order</h3>
           <span className="shrink-0 whitespace-nowrap text-[11px] tabular-nums text-cream-50/45">
             Ref {ref}
           </span>
         </div>
-
-        {!wa ? (
-          <p className="mt-3 text-sm text-caramel-200">
-            WhatsApp isn&apos;t set up for our {branch.city} branch yet. Copy
-            your order and send it to us on Messenger.
-          </p>
-        ) : share ? (
-          <div className="mt-4 space-y-3">
-            <button
-              type="button"
-              onClick={sharePictureAndOrder}
-              disabled={busy}
-              className="btn-primary w-full py-4 text-base"
-            >
-              {done.picture ? (
-                <IconCheck size={20} />
-              ) : (
-                <IconBrandWhatsapp size={20} />
-              )}
-              {busy ? "Preparing picture…" : "Send cake picture + order"}
-            </button>
-            <p className="text-xs leading-relaxed text-cream-50/55">
-              Choose <span className="text-cream-50">WhatsApp</span>, then our{" "}
-              {branch.city} chat ({waDisplay(c.branch)}). The order details go
-              in as the caption.
-            </p>
-            <a
-              href={wa}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => {
-                setDone((d) => ({ ...d, text: true }));
-                celebrate();
-              }}
-              className="flex items-center justify-center gap-1.5 text-xs text-caramel-300 hover:underline"
-            >
-              Or open our WhatsApp chat with just the details
-              <IconArrowRight size={14} />
-            </a>
-          </div>
-        ) : (
-          <ol className="mt-4 space-y-3">
-            <li className="flex items-center gap-3">
-              <StepDot n={1} done={done.text} />
-              <a
-                href={wa}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => {
-                  setDone((d) => ({ ...d, text: true }));
-                  celebrate();
-                }}
-                className="btn-primary flex-1 py-3.5"
-              >
-                <IconBrandWhatsapp size={19} /> Send order on WhatsApp
-              </a>
-            </li>
-            <li className="flex items-center gap-3">
-              <StepDot n={2} done={done.picture} />
-              <button
-                type="button"
-                onClick={savePicture}
-                disabled={busy}
-                className="btn-ghost flex-1 py-3.5"
-              >
-                <IconPhoto size={19} />
-                {busy ? "Preparing…" : "Save cake picture to attach"}
-              </button>
-            </li>
-            <p className="pl-10 text-xs leading-relaxed text-cream-50/50">
-              The chat opens with every detail filled in. Then drop the saved
-              picture into the same chat so we can see your design.
-            </p>
-          </ol>
-        )}
+        <SendOrder
+          message={text}
+          branch={c.branch}
+          orderRef={ref}
+          name={c.name}
+          picture={{
+            messageWithPicture: cakeSummary(c, ref, true, link),
+            share: async (t) =>
+              stage.current ? shareCakeCard(stage.current, c, t, ref) : false,
+            save: async () => {
+              if (stage.current) await downloadCakeCard(stage.current, c, ref);
+            },
+          }}
+          after={
+            <Link href="/menu" className="btn-ghost">
+              Browse the menu
+            </Link>
+          }
+        />
       </section>
 
-      <div className="grid grid-cols-3 gap-2">
-        <a
-          href={messengerLink()}
-          target="_blank"
-          rel="noreferrer"
-          onClick={async () => {
-            if (await copy(text))
-              say("Order copied. Paste it into the Messenger chat.");
-          }}
-          className="btn-ghost px-3 text-xs"
-        >
-          <IconBrandMessenger size={16} /> Messenger
-        </a>
-        <button
-          type="button"
-          className="btn-ghost px-3 text-xs"
-          onClick={async () => {
-            if (await copy(text)) {
-              setCopied(true);
-              sfx("ding");
-              window.setTimeout(() => setCopied(false), 2000);
-            }
-          }}
-        >
-          {copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
-          {copied ? "Copied" : "Copy"}
-        </button>
-        <button
-          type="button"
-          className="btn-ghost px-3 text-xs"
-          disabled={saved}
-          onClick={() => {
-            save();
-            setSaved(true);
-            sfx("ding");
-          }}
-        >
-          {saved ? <IconCheck size={16} /> : <IconDeviceFloppy size={16} />}
-          {saved ? "Saved" : "Save"}
-        </button>
-      </div>
-      {share && (
-        <button
-          type="button"
-          onClick={savePicture}
-          className="mx-auto flex items-center gap-1.5 text-xs text-cream-50/50 hover:text-cream-50"
-        >
-          <IconDownload size={14} /> Save the cake picture to my phone
-        </button>
-      )}
+      <button
+        type="button"
+        className="btn-ghost w-full"
+        disabled={saved}
+        onClick={() => {
+          save();
+          setSaved(true);
+          say("Design saved on this device. Find it under Saved cakes.");
+          sfx("bell");
+        }}
+      >
+        {saved ? <IconCheck size={16} /> : <IconDeviceFloppy size={16} />}
+        {saved ? "Design saved" : "Save this design for later"}
+      </button>
 
       <AnimatePresence>
         {toast && (
@@ -498,21 +341,6 @@ function Review({
         )}
       </AnimatePresence>
     </div>
-  );
-}
-
-function StepDot({ n, done }: { n: number; done: boolean }) {
-  return (
-    <span
-      className={cn(
-        "grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold transition-colors",
-        done
-          ? "bg-pistachio-300 text-cocoa-950"
-          : "bg-cream-50/10 text-cream-50/70",
-      )}
-    >
-      {done ? <IconCheck size={14} stroke={3} /> : n}
-    </span>
   );
 }
 
@@ -665,8 +493,10 @@ function Studio() {
     sfx("tick");
   };
 
-  // Preset sponge from ?sponge= (e.g. "Customise this" on a product).
+  // Preset sponge from ?sponge= (e.g. "Customise this" on a product),
+  // or ?surprise=1 (a random design, from the Studio promos).
   useEffect(() => {
+    if (params.get("surprise")) useBuilder.getState().randomize();
     const s = params.get("sponge") as SpongeId | null;
     if (
       s &&
@@ -675,6 +505,17 @@ function Studio() {
     ) {
       useBuilder.getState().update({ sponge: s });
     }
+    // ?filling= ?frosting= ?toppings= (from the try-it card in the promos)
+    const patch: Partial<CakeConfig> = {};
+    const fl = params.get("filling") as FillingId | null;
+    if (fl && FILLINGS.some((x) => x.id === fl)) patch.filling = fl;
+    const fr = params.get("frosting");
+    if (fr && FROSTINGS.some((x) => x.id === fr)) patch.frosting = fr;
+    const tp = (params.get("toppings") ?? "")
+      .split(",")
+      .filter((t): t is ToppingKind => TOPPINGS.some((x) => x.id === t));
+    if (tp.length) patch.toppings = tp.flatMap((t) => scatter(t));
+    if (Object.keys(patch).length) useBuilder.getState().update(patch);
     // ?weight= (size chosen on a product) for a single-tier cake.
     const w = Number(params.get("weight"));
     if (
@@ -691,7 +532,7 @@ function Studio() {
     if (id === "review") {
       unlock("cake-architect");
       burst({ x: 0.3, y: 0.5 }, 1);
-      sfx("ding");
+      sfx("bell");
     }
   }, [id, unlock]);
 
@@ -945,113 +786,120 @@ function Studio() {
       >
         <div
           ref={scroller}
-          data-lenis-prevent
-          className="flex-1 px-5 pb-10 pt-6 sm:px-8 lg:overflow-y-auto lg:px-10"
+          className="flex-1 lg:overflow-y-auto lg:overscroll-contain"
         >
-          <PipingProgress
-            step={step}
-            maxReached={maxReached}
-            onJump={go}
-            onReset={startOver}
-          />
-          <AnimatePresence initial={false}>
-            {notice && (
+          {/* one wrapper: the smooth scroller measures its first child */}
+          <div className="px-5 pb-10 pt-6 sm:px-8 lg:px-10">
+            <PipingProgress
+              step={step}
+              maxReached={maxReached}
+              onJump={go}
+              onReset={startOver}
+            />
+            <AnimatePresence initial={false}>
+              {notice && (
+                <motion.div
+                  key={notice.kind}
+                  role="status"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.3, ease: EASE }}
+                  className="overflow-hidden"
+                >
+                  <div className="mt-5 flex items-center gap-3 rounded-2xl bg-caramel-400/10 px-4 py-3 text-sm ring-1 ring-caramel-400/25">
+                    {notice.kind === "resume" ? (
+                      <>
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-semibold">
+                            Continue your last cake?
+                          </span>
+                          <span className="block truncate text-xs text-cream-50/55">
+                            {labelOf(SHAPES, notice.config.shape)} ·{" "}
+                            {weightLabel(notice.config.weight)} ·{" "}
+                            {labelOf(SPONGES, notice.config.sponge)} · step{" "}
+                            {notice.step + 1} of {STEPS.length}
+                          </span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => resume(notice.config, notice.step)}
+                          className="shrink-0 rounded-full bg-caramel-400 px-4 py-2 text-xs font-semibold text-cocoa-950 hover:bg-caramel-300"
+                        >
+                          Continue
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-semibold">
+                            Started a new cake
+                          </span>
+                          <span className="block text-xs text-cream-50/55">
+                            Everything is back to the start.
+                          </span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            undo();
+                            setStep(notice.step);
+                            setMaxReached(STEPS.length - 1);
+                            setNotice(null);
+                          }}
+                          className="shrink-0 rounded-full px-4 py-2 text-xs font-semibold ring-1 ring-cream-50/20 hover:bg-cream-50/10"
+                        >
+                          Undo
+                        </button>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setNotice(null)}
+                      aria-label="Dismiss"
+                      className="grid size-7 shrink-0 place-items-center rounded-full text-cream-50/50 hover:bg-cream-50/10 hover:text-cream-50"
+                    >
+                      <IconX size={14} />
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+            <AnimatePresence mode="wait">
               <motion.div
-                key={notice.kind}
-                role="status"
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.3, ease: EASE }}
-                className="overflow-hidden"
+                key={id}
+                initial={{ opacity: 0, x: 28 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -28 }}
+                transition={{ duration: 0.4, ease: EASE }}
+                className="mt-8"
               >
-                <div className="mt-5 flex items-center gap-3 rounded-2xl bg-caramel-400/10 px-4 py-3 text-sm ring-1 ring-caramel-400/25">
-                  {notice.kind === "resume" ? (
-                    <>
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-semibold">
-                          Continue your last cake?
-                        </span>
-                        <span className="block truncate text-xs text-cream-50/55">
-                          {labelOf(SHAPES, notice.config.shape)} ·{" "}
-                          {weightLabel(notice.config.weight)} ·{" "}
-                          {labelOf(SPONGES, notice.config.sponge)} · step{" "}
-                          {notice.step + 1} of {STEPS.length}
-                        </span>
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => resume(notice.config, notice.step)}
-                        className="shrink-0 rounded-full bg-caramel-400 px-4 py-2 text-xs font-semibold text-cocoa-950 hover:bg-caramel-300"
-                      >
-                        Continue
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-semibold">
-                          Started a new cake
-                        </span>
-                        <span className="block text-xs text-cream-50/55">
-                          Everything is back to the start.
-                        </span>
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          undo();
-                          setStep(notice.step);
-                          setMaxReached(STEPS.length - 1);
-                          setNotice(null);
-                        }}
-                        className="shrink-0 rounded-full px-4 py-2 text-xs font-semibold ring-1 ring-cream-50/20 hover:bg-cream-50/10"
-                      >
-                        Undo
-                      </button>
-                    </>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setNotice(null)}
-                    aria-label="Dismiss"
-                    className="grid size-7 shrink-0 place-items-center rounded-full text-cream-50/50 hover:bg-cream-50/10 hover:text-cream-50"
-                  >
-                    <IconX size={14} />
-                  </button>
-                </div>
+                <h1 className="font-display text-4xl sm:text-5xl">
+                  {TITLES[id][0]}
+                </h1>
+                <p className="mb-8 mt-2 text-cream-50/60">{TITLES[id][1]}</p>
+                {id === "shape" && <ShapeStep c={c} update={update} />}
+                {id === "size" && <SizeStep c={c} update={update} />}
+                {id === "sponge" && <SpongeStep c={c} update={update} />}
+                {id === "filling" && <FillingStep c={c} update={update} />}
+                {id === "frosting" && <FrostingStep c={c} update={update} />}
+                {id === "toppings" && <ToppingsStep c={c} update={update} />}
+                {id === "message" && <MessageStep c={c} update={update} />}
+                {id === "pickup" && (
+                  <PickupStep
+                    c={c}
+                    update={update}
+                    showErrors={showErrors}
+                    priceFor={(b) => priceOf({ ...c, branch: b }).total}
+                  />
+                )}
+                {id === "review" && (
+                  <Review c={c} stage={stage} onEdit={(i) => go(i)} />
+                )}
               </motion.div>
-            )}
-          </AnimatePresence>
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={id}
-              initial={{ opacity: 0, x: 28 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -28 }}
-              transition={{ duration: 0.4, ease: EASE }}
-              className="mt-8"
-            >
-              <h1 className="font-display text-4xl sm:text-5xl">
-                {TITLES[id][0]}
-              </h1>
-              <p className="mb-8 mt-2 text-cream-50/60">{TITLES[id][1]}</p>
-              {id === "shape" && <ShapeStep c={c} update={update} />}
-              {id === "size" && <SizeStep c={c} update={update} />}
-              {id === "sponge" && <SpongeStep c={c} update={update} />}
-              {id === "filling" && <FillingStep c={c} update={update} />}
-              {id === "frosting" && <FrostingStep c={c} update={update} />}
-              {id === "toppings" && <ToppingsStep c={c} update={update} />}
-              {id === "message" && <MessageStep c={c} update={update} />}
-              {id === "pickup" && (
-                <PickupStep c={c} update={update} showErrors={showErrors} />
-              )}
-              {id === "review" && (
-                <Review c={c} stage={stage} onEdit={(i) => go(i)} />
-              )}
-            </motion.div>
-          </AnimatePresence>
-          <SavedCakes />
+            </AnimatePresence>
+            <SavedCakes />
+          </div>
         </div>
 
         {/* action bar */}

@@ -389,6 +389,7 @@ function MapView({
   branch,
   onPick,
   wheel,
+  drag = true,
   children,
 }: {
   center: LatLng;
@@ -399,6 +400,8 @@ function MapView({
   branch: Branch;
   onPick: (p: Pin) => void;
   wheel?: boolean;
+  /** Off for the small map on touch screens, so a swipe scrolls the page. */
+  drag?: boolean;
   children?: ReactNode;
 }) {
   const marker = useRef<L.Marker>(null);
@@ -409,6 +412,7 @@ function MapView({
       minZoom={7}
       zoomControl={false}
       scrollWheelZoom={wheel ? "center" : false}
+      dragging={drag}
       className="size-full"
       aria-label="Map: tap to set your delivery location"
     >
@@ -487,6 +491,8 @@ export default function LocationPicker({
   const flyTo = (to: LatLng, zoom: number) =>
     setFly((f) => ({ to, zoom, n: f.n + 1 }));
   const inlineBox = useRef<HTMLDivElement>(null);
+  // Touch screens: the small map lets the page scroll; "Full map" pans.
+  const touch = useMemo(() => matchMedia("(pointer: coarse)").matches, []);
   const fullSearch = useRef<HTMLInputElement>(null);
 
   useScrollLock(full);
@@ -592,7 +598,9 @@ export default function LocationPicker({
 
   const hint = !value && status !== "locating" && (
     <p className="pointer-events-none absolute inset-x-0 bottom-14 mx-auto w-fit rounded-full bg-cocoa-950/85 px-3 py-1.5 text-[11px] text-cream-50/85 shadow">
-      Tap the map where we should deliver
+      {touch
+        ? "Tap to drop the pin · Full map to move around"
+        : "Tap the map where we should deliver"}
     </p>
   );
 
@@ -662,6 +670,7 @@ export default function LocationPicker({
             me={me}
             branch={branch}
             onPick={pick}
+            drag={!touch}
           >
             <button
               data-expand

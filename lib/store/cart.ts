@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { BranchId } from "@/data/branches";
-import type { BranchPrice } from "@/data/prices";
+import type { BranchPrice, Per } from "@/data/prices";
 import { CAKE_SIZES, sizedPrice } from "@/data/builder";
 
 export type CartItem = {
@@ -13,6 +13,8 @@ export type CartItem = {
   /** Pounds for cakes (one of CAKE_SIZES), pieces otherwise. */
   qty: number;
   onlyAt?: BranchId[];
+  /** Unit word for non-cake items ("plate", "glass"…); default "piece". */
+  per?: Per;
 };
 
 type State = {
@@ -43,7 +45,7 @@ export const linePrice = (i: Pick<CartItem, "unit" | "qty">, each: number) =>
 
 /**
  * The visitor's order list: several cakes picked at once, sent to the
- * bakery in one WhatsApp/Messenger message (lib/order.ts cartMessage).
+ * bakery in one order through the checkout (lib/order.ts menuOrderMessage).
  */
 export const useCart = create<State>()(
   persist(

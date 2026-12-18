@@ -8,9 +8,10 @@ import {
   useTransform,
   type MotionValue,
 } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { IconRefresh, IconSparkles } from "@tabler/icons-react";
-import { burst, haptic, sfx } from "@/lib/fx";
+import { ambience, burst, haptic, sfx } from "@/lib/fx";
+import { useInView } from "@/lib/hooks";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const CANDLES: [number, number][] = [
@@ -333,10 +334,21 @@ export default function WishCake({
     if (!progress) return;
     const n = LIGHT_AT.filter((t) => p >= t).length;
     if (n !== count) {
-      if (n > count) sfx("tick");
+      if (n > count) sfx("strike");
       setCount(n);
     }
   });
+
+  // The flames softly crackle while they burn and the cake is on screen.
+  const box = useRef<HTMLDivElement>(null);
+  const seen = useInView(box, { rootMargin: "0px" });
+  const flame = useRef<ReturnType<typeof ambience> | null>(null);
+  const shown = blown ? 0 : Math.min(count, CANDLES.length);
+  useEffect(() => {
+    flame.current ??= ambience("flame");
+    flame.current.set(seen ? shown / CANDLES.length : 0);
+  }, [seen, shown]);
+  useEffect(() => () => flame.current?.stop(), []);
 
   const blow = () => {
     setBlown(true);
@@ -349,7 +361,7 @@ export default function WishCake({
   };
 
   return (
-    <div className="flex flex-col items-center">
+    <div ref={box} className="flex flex-col items-center">
       <motion.svg
         viewBox="0 0 440 470"
         role="img"
@@ -715,7 +727,10 @@ export default function WishCake({
               </p>
               <button
                 type="button"
-                onClick={() => setBlown(false)}
+                onClick={() => {
+                  setBlown(false);
+                  sfx("strike");
+                }}
                 aria-label="Light the candles again"
                 className="grid size-10 place-items-center rounded-full border border-cream-50/20 hover:bg-cream-50 hover:text-cocoa-950"
               >

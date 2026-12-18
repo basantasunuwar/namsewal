@@ -17,7 +17,7 @@ export default function Footer() {
       <div className="container-x grid gap-12 md:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-4">
           <Image
-            src="/brand/logo.jpg"
+            src="/brand/namsewal-logo.jpg"
             alt="Namsewal Bakery, since 2015"
             width={112}
             height={112}

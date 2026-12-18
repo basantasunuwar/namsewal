@@ -160,7 +160,7 @@ export default function BranchCard({
 
   const ringBell = () => {
     setRing((n) => n + 1);
-    sfx("ding");
+    sfx("shopbell");
     haptic(15);
   };
 

@@ -1196,7 +1196,7 @@ export default function HeroCake3D({
     <Canvas
       className={className}
       frameloop={active ? "always" : "never"}
-      dpr={[1, 2]}
+      dpr={[1, 1.5]}
       shadows
       camera={{ position: [0, 2.05, 6.5], fov: 33 }}
       gl={{ antialias: true, alpha: true }}

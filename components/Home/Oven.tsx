@@ -5,7 +5,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef } from "react";
 import { IconFlame } from "@tabler/icons-react";
-import { sfx } from "@/lib/fx";
+import { ambience, sfx } from "@/lib/fx";
 import { ScrubText } from "../ui/motion";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -412,12 +412,20 @@ export default function Oven() {
         const hazed = el.querySelector<HTMLElement>("[data-hazed]")!;
         // Heat (0 cold → 1 at 180°C) drives the text: colour, glow,
         // shimmer and the thermometer all read --heat.
+        // The oven is heard as well as seen: gas catches, the burner and
+        // fan rise with the heat (only while the chapter is on screen).
+        const sound = ambience("oven");
+        let active = false;
+        let heat = 0;
+        const hear = () => sound.set(active ? heat : 0);
         const show = () => {
           const t = `${Math.round(temp.v)}°C`;
           label.textContent = t;
           big.textContent = t;
           const h = Math.max(0, Math.min(1, (temp.v - 20) / 160));
           el.style.setProperty("--heat", h.toFixed(3));
+          heat = h;
+          hear();
           haze.setAttribute("scale", (h * 7).toFixed(2));
           hazed.style.filter = h > 0.04 ? "url(#oven-haze)" : "none";
         };
@@ -464,9 +472,13 @@ export default function Oven() {
             start: "top top",
             end: "+=230%",
             pin: true,
-            scrub: 1,
+            scrub: 0.6,
             anticipatePin: 1,
             invalidateOnRefresh: true,
+            onToggle: (self) => {
+              active = self.isActive;
+              hear();
+            },
           },
         });
 
@@ -610,6 +622,7 @@ export default function Oven() {
               STEP_AT[i + 1],
             );
         });
+        return () => sound.stop();
       });
       return () => mm.revert();
     },
