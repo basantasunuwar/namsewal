@@ -30,7 +30,7 @@ export default function BranchesPage() {
         ))}
       </section>
       <GoogleReviews className="border-t border-cream-50/10" />
-      <section className="border-t border-cream-50/10 bg-cocoa-900 py-24">
+      <section className="border-t border-cream-50/10 bg-cocoa-950 py-24">
         <FadeIn className="container-x flex flex-col items-center gap-8 text-center">
           <p className="eyebrow">Prefer to message?</p>
           <h2 className="max-w-2xl font-display text-fluid-lg">

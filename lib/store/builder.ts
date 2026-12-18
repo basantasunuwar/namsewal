@@ -15,7 +15,10 @@ type State = {
   redo: () => void;
   randomize: () => void;
   load: (config: CakeConfig) => void;
+  /** Start over at step 1 with a plain cake (undoable). */
   reset: () => void;
+  /** Clean slate with no history, used when the Studio is opened again. */
+  fresh: (branch?: CakeConfig["branch"]) => void;
   setStep: (step: number) => void;
   save: () => void;
   remove: (id: string) => void;
@@ -56,7 +59,19 @@ export const useBuilder = create<State>()(
       randomize: () => get().update(surprise(get().config)),
       load: (config) => get().update(config),
       reset: () =>
-        set({ config: defaultConfig(), past: [], future: [], step: 0 }),
+        set((s) => ({
+          past: [...s.past, s.config].slice(-HISTORY),
+          future: [],
+          config: { ...defaultConfig(), branch: s.config.branch },
+          step: 0,
+        })),
+      fresh: (branch) =>
+        set({
+          config: { ...defaultConfig(), ...(branch ? { branch } : {}) },
+          past: [],
+          future: [],
+          step: 0,
+        }),
       setStep: (step) => set({ step }),
       save: () =>
         set((s) => ({

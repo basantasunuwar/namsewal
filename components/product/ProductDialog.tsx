@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   IconArrowLeft,
   IconArrowRight,
@@ -20,6 +20,15 @@ import { BranchToggle, Price, branchLabel, useBranch } from "./BranchPrice";
 import { npr } from "@/lib/time";
 import { useScrollLock } from "../providers/Providers";
 import { SelectButton } from "./OrderList";
+import {
+  CAKE_SIZES,
+  MINI_FACTOR,
+  isMini,
+  servesFor,
+  sizedPrice,
+  weightLabel,
+} from "@/data/builder";
+import { useCart } from "@/lib/store/cart";
 
 export type DialogProduct = Pick<
   Product,
@@ -66,13 +75,32 @@ export default function ProductDialog({
   }, [product, onClose, onNext, onPrev]);
 
   const branch = useBranch();
+  const cake = product?.unit === "per_lb";
+  // Size in lb (cakes). Starts at the size already in the order list, or 1 lb.
+  const inCart = useCart((s) =>
+    product ? s.items.find((i) => i.id === product.id) : undefined,
+  );
+  const setQty = useCart((s) => s.setQty);
+  const [size, setSize] = useState(1);
+  useEffect(() => {
+    setSize(inCart?.unit === "per_lb" ? inCart.qty : 1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product?.id]);
+  const chooseSize = (lb: number) => {
+    setSize(lb);
+    if (inCart) setQty(inCart.id, lb);
+  };
+  const priceAt = (perLb: number) => (cake ? sizedPrice(perLb, size) : perLb);
   // An item sold only at some branches is ordered from the first of them.
   const orderFrom =
     product?.onlyAt?.length && !product.onlyAt.includes(branch)
       ? product.onlyAt[0]
       : branch;
   const wa = product
-    ? whatsappLink(orderFrom, productMessage(product, orderFrom))
+    ? whatsappLink(
+        orderFrom,
+        productMessage(product, orderFrom, cake ? size : 1),
+      )
     : null;
   const fee = CUSTOMIZATION_FEE[branch];
 
@@ -203,16 +231,81 @@ export default function ProductDialog({
               </div>
               <div className="rounded-2xl border border-cream-50/10 p-5">
                 <BranchToggle size="sm" />
-                <p className="mt-4 flex items-baseline gap-2">
-                  <Price
-                    prices={product.prices}
-                    onlyAt={product.onlyAt}
-                    className="font-display text-4xl text-caramel-300"
-                    missingClassName="text-lg text-cream-50/70"
-                  />
+                {cake && (
+                  <fieldset className="mt-5">
+                    <legend className="mb-2 flex w-full items-baseline justify-between text-xs">
+                      <span className="font-semibold uppercase tracking-[0.18em] text-cream-50/50">
+                        Size
+                      </span>
+                      <span className="text-cream-50/50">
+                        {servesFor(size)}
+                      </span>
+                    </legend>
+                    <div
+                      role="radiogroup"
+                      aria-label="Cake size"
+                      className="grid grid-cols-6 gap-1 rounded-xl bg-cocoa-950 p-1"
+                    >
+                      {CAKE_SIZES.map((lb) => {
+                        const on = size === lb;
+                        return (
+                          <button
+                            key={lb}
+                            type="button"
+                            role="radio"
+                            aria-checked={on}
+                            aria-label={`${weightLabel(lb)}${isMini(lb) ? " mini cake" : ""}`}
+                            onClick={() => chooseSize(lb)}
+                            className={cn(
+                              "relative rounded-lg py-2 text-sm font-semibold tabular-nums transition-colors",
+                              on
+                                ? "text-cocoa-950"
+                                : "text-cream-50/70 hover:text-cream-50",
+                            )}
+                          >
+                            {on && (
+                              <motion.span
+                                layoutId="dialog-size"
+                                className="absolute inset-0 rounded-lg bg-caramel-400"
+                                transition={{
+                                  type: "spring",
+                                  stiffness: 420,
+                                  damping: 34,
+                                }}
+                              />
+                            )}
+                            <span className="relative">
+                              {isMini(lb) ? "½" : lb}
+                              <span className="ml-0.5 text-[10px] font-normal opacity-70">
+                                lb
+                              </span>
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+                )}
+                <p className="mt-4 flex flex-wrap items-baseline gap-x-2">
+                  {product.prices[branch] !== undefined ? (
+                    <span className="font-display text-4xl tabular-nums text-caramel-300">
+                      {npr(priceAt(product.prices[branch]!))}
+                    </span>
+                  ) : (
+                    <Price
+                      prices={product.prices}
+                      onlyAt={product.onlyAt}
+                      className="font-display text-4xl text-caramel-300"
+                      missingClassName="text-lg text-cream-50/70"
+                    />
+                  )}
                   {product.prices[branch] !== undefined && (
-                    <span className="text-base text-cream-50/50">
-                      {product.unit === "per_lb" ? "per lb" : "per piece"}
+                    <span className="text-sm text-cream-50/50">
+                      {cake
+                        ? isMini(size)
+                          ? `½ lb mini · about ${Math.round(MINI_FACTOR * 100)}% of ${npr(product.prices[branch]!)}/lb`
+                          : `${weightLabel(size)} · ${npr(product.prices[branch]!)} per lb`
+                        : "per piece"}
                     </span>
                   )}
                 </p>
@@ -235,7 +328,7 @@ export default function ProductDialog({
                       </dt>
                       <dd className="font-semibold tabular-nums">
                         {product.prices[b] !== undefined
-                          ? npr(product.prices[b]!)
+                          ? npr(priceAt(product.prices[b]!))
                           : product.onlyAt
                             ? "Not sold here"
                             : "Ask the branch"}
@@ -255,13 +348,17 @@ export default function ProductDialog({
               <div className="mt-auto flex flex-col gap-3">
                 {!product.extra && (
                   <Link
-                    href={`/build?sponge=${product.sponge ?? "vanilla"}`}
+                    href={`/build?sponge=${product.sponge ?? "vanilla"}${cake ? `&weight=${size}` : ""}`}
                     className="btn-primary py-4"
                   >
                     <IconSparkles size={18} /> Customise in the Cake Studio
                   </Link>
                 )}
-                <SelectButton p={product} variant="wide" />
+                <SelectButton
+                  p={product}
+                  variant="wide"
+                  qty={cake ? size : 1}
+                />
                 {orderFrom !== branch && (
                   <p className="text-sm text-cream-50/60">
                     Order from our {branchLabel(orderFrom)} branch:

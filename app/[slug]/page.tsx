@@ -132,7 +132,10 @@ export default function CategoryPage({ params }: Props) {
         />
       </section>
 
-      <section className="bg-cocoa-900 py-24" aria-labelledby="pairs">
+      <section
+        className="border-t border-cream-50/10 bg-cocoa-950 py-24"
+        aria-labelledby="pairs"
+      >
         <div className="container-x">
           <h2 id="pairs" className="font-display text-fluid-lg">
             Pairs well with

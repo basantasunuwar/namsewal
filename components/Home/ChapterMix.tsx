@@ -38,28 +38,28 @@ export default function ChapterMix({
   return (
     <section
       ref={ref}
-      className="relative overflow-hidden bg-cream-50 py-28 text-cocoa-950 sm:py-36"
+      className="relative overflow-hidden bg-cocoa-950 py-28 text-cream-50 sm:py-36"
       aria-labelledby="ch2-title"
     >
-      <WhiskArt className="absolute -left-4 top-10 hidden h-64 text-cocoa-700/30 md:block" />
-      <WheatArt className="absolute -right-2 bottom-10 hidden h-64 text-cocoa-700/30 md:block" />
+      <WhiskArt className="absolute -left-4 top-10 hidden h-64 text-caramel-300/15 md:block" />
+      <WheatArt className="absolute -right-2 bottom-10 hidden h-64 text-caramel-300/15 md:block" />
 
       <div className="container-x grid items-center gap-16 lg:grid-cols-2">
         <div>
-          <p className="eyebrow !text-cocoa-600">Chapter 02 · Mix</p>
+          <p className="eyebrow">Chapter 02 · Mix</p>
           <RevealText
             text="Whisked slowly, folded gently, never rushed."
             className="mt-4 font-display text-fluid-xl"
           />
-          <p className="mt-6 max-w-lg text-lg text-cocoa-800/80">
+          <p className="mt-6 max-w-lg text-lg text-cream-50/70">
             Every batter is mixed by hand in small batches, so each sponge comes
             out light, moist and full of flavour.
           </p>
           <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10">
             {stats.map((s) => (
-              <div key={s.label} className="border-t border-cocoa-950/15 pt-4">
-                <dt className="text-sm text-cocoa-800/70">{s.label}</dt>
-                <dd className="mt-1 font-display text-5xl text-cocoa-700">
+              <div key={s.label} className="border-t border-cream-50/10 pt-4">
+                <dt className="text-sm text-cream-50/60">{s.label}</dt>
+                <dd className="mt-1 font-display text-5xl text-caramel-300">
                   <CountUp to={s.n} prefix={s.prefix} suffix={s.suffix} />
                 </dd>
               </div>

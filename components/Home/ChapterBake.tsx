@@ -14,7 +14,8 @@ import {
   IconArrowUpRight,
 } from "@tabler/icons-react";
 import type { Img, Unit } from "@/data/catalog";
-import { ScrubText, TiltCard } from "../ui/motion";
+import { TiltCard } from "../ui/motion";
+import Oven from "./Oven";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -29,137 +30,6 @@ export type CategoryCardData = {
   count: number;
   accent: string;
 };
-
-function Oven() {
-  const root = useRef<HTMLDivElement>(null);
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const temp = { v: 20 };
-        const label = root.current!.querySelector("[data-temp]")!;
-        label.textContent = "20°C";
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: root.current,
-            start: "top top",
-            end: "+=120%",
-            pin: true,
-            scrub: 0.6,
-          },
-        });
-        tl.fromTo(
-          "[data-glow]",
-          { opacity: 0.1 },
-          { opacity: 1, ease: "none" },
-          0,
-        )
-          .fromTo(
-            "[data-sponge]",
-            { scaleY: 0.25 },
-            { scaleY: 1, ease: "elastic.out(1, 0.6)" },
-            0.1,
-          )
-          .fromTo(
-            "[data-dome]",
-            { scaleY: 0, opacity: 0 },
-            { scaleY: 1, opacity: 1, ease: "power2.out" },
-            0.55,
-          )
-          .to(
-            temp,
-            {
-              v: 180,
-              ease: "none",
-              onUpdate: () => (label.textContent = `${Math.round(temp.v)}°C`),
-            },
-            0,
-          )
-          .fromTo(
-            "[data-heat]",
-            { opacity: 0, y: 20 },
-            { opacity: 0.7, y: -40, stagger: 0.1 },
-            0.3,
-          );
-      });
-      return () => mm.revert();
-    },
-    { scope: root },
-  );
-
-  return (
-    <div
-      ref={root}
-      className="relative flex h-svh items-center overflow-hidden bg-cocoa-950"
-      aria-labelledby="ch3-title"
-    >
-      <div className="container-x grid items-center gap-12 lg:grid-cols-2">
-        <div className="relative z-10">
-          <p className="eyebrow">Chapter 03 · Bake</p>
-          <h2 id="ch3-title" className="mt-4 font-display text-fluid-xl">
-            Into the oven, <br />
-            <em className="text-shine text-caramel-300">until it rises.</em>
-          </h2>
-          <ScrubText
-            className="mt-6 max-w-md text-lg text-cream-50/70"
-            text="Low and slow at 180°C. Our sponges bake until golden, springy and perfectly level, ready for cream, fruit and chocolate."
-          />
-        </div>
-
-        <div className="relative mx-auto w-full max-w-[460px]">
-          <div className="relative aspect-[4/3.4] rounded-[2rem] border-[10px] border-cocoa-800 bg-cocoa-900 p-6 shadow-[0_40px_80px_rgba(0,0,0,0.6)]">
-            <div className="absolute inset-x-0 -top-14 flex items-center justify-between px-2">
-              <div className="flex gap-3">
-                {[0, 1, 2].map((i) => (
-                  <span
-                    key={i}
-                    className="size-7 rounded-full border-4 border-cocoa-700 bg-cocoa-800"
-                  />
-                ))}
-              </div>
-              <span
-                data-temp
-                className="font-display text-3xl tabular-nums text-caramel-300"
-              >
-                180°C
-              </span>
-            </div>
-            <div className="relative size-full overflow-hidden rounded-2xl border-4 border-cocoa-700 bg-black/60">
-              <div
-                data-glow
-                className="absolute inset-0"
-                style={{
-                  background:
-                    "radial-gradient(circle at 50% 70%, rgba(255,166,77,0.85), rgba(179,38,30,0.35) 45%, transparent 75%)",
-                }}
-              />
-              {[20, 45, 70].map((l) => (
-                <span
-                  key={l}
-                  data-heat
-                  className="absolute bottom-1/3 h-10 w-px bg-gradient-to-t from-transparent via-cream-50/60 to-transparent opacity-0"
-                  style={{ left: `${l}%` }}
-                />
-              ))}
-              <div className="absolute inset-x-[12%] bottom-[18%] h-2 rounded bg-cocoa-500/70" />
-              <div className="absolute inset-x-[18%] bottom-[20%] flex flex-col items-center">
-                <div
-                  data-dome
-                  className="h-6 w-[92%] origin-bottom rounded-t-[100%] bg-gradient-to-b from-caramel-400 to-caramel-500"
-                />
-                <div
-                  data-sponge
-                  className="h-24 w-full origin-bottom rounded-b-md bg-gradient-to-b from-caramel-300 via-caramel-400 to-cocoa-600 shadow-inner"
-                />
-              </div>
-            </div>
-          </div>
-          <div className="mx-auto mt-3 h-3 w-[96%] rounded-full bg-black/40 blur-md" />
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function CategoryCard({ c, i }: { c: CategoryCardData; i: number }) {
   return (

@@ -34,13 +34,26 @@ export function nepalDate(plusDays = 0, now = new Date()) {
   return d.toISOString().slice(0, 10);
 }
 
-export const formatHours = (h: Hours) => {
-  const fmt = (s: string) => {
-    const [hh, mm] = s.split(":").map(Number);
-    const ap = hh >= 12 ? "pm" : "am";
-    return `${((hh + 11) % 12) + 1}${mm ? `:${String(mm).padStart(2, "0")}` : ""} ${ap}`;
-  };
-  return `${fmt(h.open)} – ${fmt(h.close)}`;
+/** "15:00" → "3 pm", "09:30" → "9:30 am". */
+export const clockLabel = (s: string) => {
+  const [hh, mm] = s.split(":").map(Number);
+  const ap = hh >= 12 ? "pm" : "am";
+  return `${((hh + 11) % 12) + 1}${mm ? `:${String(mm).padStart(2, "0")}` : ""} ${ap}`;
+};
+
+export const formatHours = (h: Hours) =>
+  `${clockLabel(h.open)} – ${clockLabel(h.close)}`;
+
+/** "2026-12-19" → "Sat, 19 Dec 2026" (the date as written, no time zone shift). */
+export const longDate = (iso: string) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 };
 
 export const npr = (n: number) => `NRS ${n.toLocaleString("en-IN")}`;

@@ -70,7 +70,7 @@ function BehindTheScenes() {
 export default function GalleryWall({ images }: { images: Img[] }) {
   return (
     <section
-      className="bg-cocoa-900 py-28 sm:py-36"
+      className="border-t border-cream-50/10 bg-cocoa-950 py-28 sm:py-36"
       aria-labelledby="gallery-title"
     >
       <div className="container-x">

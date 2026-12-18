@@ -1,14 +1,16 @@
 "use client";
 
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer } from "@react-three/drei";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
 /**
  * Showpiece Black Forest for the home hero: porcelain stand, chocolate-shaving
  * coat, star-tip cream rosettes with glossy cherries, crumb-textured sponge and
- * a slice pulled out to show the layers. Lit with studio softboxes (built
+ * a slice pulled out to show the layers. Warm, glossy chocolate ganache is
+ * poured over the top on load and drips down the sides, oozing slowly, with
+ * soft steam rising off it. Lit with studio softboxes (built
  * in-scene, no HDR download).
  */
 
@@ -28,6 +30,8 @@ const ROSETTES = 14;
 const CUT = ((Math.PI * 2) / ROSETTES) * 1.1;
 const SLICE = CUT * 0.96;
 const PULL = 0.5;
+const GAN = 0.025; // ganache pour thickness above the cream top
+const GAN_R = R + COAT + 0.02; // ganache overhangs the coat a touch
 
 // ------------------------------------------------------------------ helpers
 
@@ -114,7 +118,36 @@ function useMaterials() {
     });
     creamBump.repeat.set(3, 3);
 
-    return {
+    const ganache = new THREE.MeshPhysicalMaterial({
+      color: "#2A1108",
+      roughness: 0.12,
+      clearcoat: 1,
+      clearcoatRoughness: 0.05,
+      specularIntensity: 1,
+      sheen: 0.35,
+      sheenRoughness: 0.4,
+      sheenColor: new THREE.Color("#8A4520"),
+      bumpMap: creamBump,
+      bumpScale: 0.35,
+      side: THREE.DoubleSide,
+    });
+    const ganacheFace = ganache.clone();
+    ganacheFace.polygonOffset = true;
+    ganacheFace.polygonOffsetFactor = -2;
+    ganacheFace.polygonOffsetUnits = -2;
+
+    const all = {
+      ganache,
+      ganacheFace,
+      // Under the shavings: chocolate-dusted, so no bright cream peeks
+      // between flakes (that high-contrast speckle shimmered as it swayed).
+      coatSide: new THREE.MeshStandardMaterial({
+        color: "#3A1D10",
+        roughness: 0.85,
+        bumpMap: crumbBump,
+        bumpScale: 1.5,
+        side: THREE.DoubleSide,
+      }),
       sponge: new THREE.MeshStandardMaterial({
         map: crumbColor,
         bumpMap: crumbBump,
@@ -174,6 +207,12 @@ function useMaterials() {
         roughness: 0.28,
       }),
     };
+    // Double-sided surfaces only cast shadows from their front, otherwise
+    // the back faces self-shadow and crawl ("shadow acne") as the cake sways.
+    Object.values(all).forEach((m) => {
+      if (m.side === THREE.DoubleSide) m.shadowSide = THREE.FrontSide;
+    });
+    return all;
   }, []);
   return mats;
 }
@@ -347,12 +386,7 @@ function Shavings({
   }, [count, start, len, seed]);
 
   return (
-    <instancedMesh
-      ref={ref}
-      args={[geo, mats.shaving, count]}
-      castShadow
-      receiveShadow
-    />
+    <instancedMesh ref={ref} args={[geo, mats.shaving, count]} receiveShadow />
   );
 }
 
@@ -422,6 +456,241 @@ function TopPile({
   );
 }
 
+const DRIP_NECK = (() => {
+  const g = new THREE.CylinderGeometry(1, 0.78, 1, 16, 1, true);
+  g.translate(0, -0.5, 0);
+  return g;
+})();
+const DRIP_BULB = new THREE.SphereGeometry(1, 18, 14);
+const easeOut = (x: number) => 1 - Math.pow(1 - x, 3);
+
+/** Ganache running down the side: each drip grows, then keeps oozing. */
+function Drips({
+  start,
+  len,
+  mats,
+  seed,
+  at,
+}: {
+  start: number;
+  len: number;
+  mats: Mats;
+  seed: number;
+  at: number;
+}) {
+  const drips = useMemo(() => {
+    const r = rng(seed + 21);
+    const out: {
+      a: number;
+      w: number;
+      L: number;
+      at: number;
+      dur: number;
+      ph: number;
+    }[] = [];
+    let a = start + 0.06 + r() * 0.08;
+    while (a < start + len - 0.06) {
+      out.push({
+        a,
+        w: 0.022 + r() * 0.032,
+        L: 0.04 + Math.pow(r(), 2.2) * 0.62,
+        at: at + r() * 0.9,
+        dur: 1.6 + r() * 1.4,
+        ph: r() * Math.PI * 2,
+      });
+      a += 0.09 + r() * 0.2;
+    }
+    return out;
+  }, [start, len, seed, at]);
+  const necks = useRef<(THREE.Mesh | null)[]>([]);
+  const bulbs = useRef<(THREE.Mesh | null)[]>([]);
+
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    drips.forEach((d, i) => {
+      const n = necks.current[i];
+      const b = bulbs.current[i];
+      if (!n || !b) return;
+      const p = easeOut(clamp01((t - d.at) / d.dur));
+      const l = Math.max(
+        0.0001,
+        d.L * p * (1 + 0.07 * Math.sin(t * 0.55 + d.ph)),
+      );
+      n.visible = b.visible = p > 0;
+      n.scale.y = l;
+      b.position.y = -l;
+    });
+  });
+
+  const rad = R + COAT + 0.018;
+  return (
+    <group>
+      {drips.map((d, i) => (
+        <group
+          key={i}
+          position={[Math.sin(d.a) * rad, H + 0.004, Math.cos(d.a) * rad]}
+          rotation={[0, d.a, 0]}
+        >
+          <mesh
+            ref={(el) => {
+              necks.current[i] = el;
+            }}
+            geometry={DRIP_NECK}
+            material={mats.ganache}
+            scale={[d.w, 0.0001, d.w * 0.55]}
+            visible={false}
+            castShadow
+          />
+          <mesh
+            ref={(el) => {
+              bulbs.current[i] = el;
+            }}
+            geometry={DRIP_BULB}
+            material={mats.ganache}
+            scale={[d.w * 1.08, d.w * 1.35, d.w * 0.62]}
+            visible={false}
+            castShadow
+          />
+        </group>
+      ))}
+    </group>
+  );
+}
+
+/** The ganache cap: spreads from the centre out to the edge on load. */
+function Pour({
+  start,
+  len,
+  mats,
+  at,
+}: {
+  start: number;
+  len: number;
+  mats: Mats;
+  at: number;
+}) {
+  const ref = useRef<THREE.Group>(null);
+  const geo = useMemo(
+    () => ({
+      cap: new THREE.CylinderGeometry(
+        GAN_R,
+        GAN_R,
+        GAN + 0.006,
+        120,
+        1,
+        false,
+        start,
+        len,
+      ),
+      face: new THREE.PlaneGeometry(GAN_R, GAN + 0.006),
+    }),
+    [start, len],
+  );
+  useFrame(({ clock }) => {
+    const g = ref.current;
+    if (!g) return;
+    const p = easeOut(clamp01((clock.elapsedTime - at) / 0.8));
+    const s = Math.max(0.0001, p);
+    g.scale.set(s, 1, s);
+  });
+  const y = H + (GAN - 0.006) / 2;
+  return (
+    <group ref={ref} scale={[0.0001, 1, 0.0001]}>
+      <mesh
+        geometry={geo.cap}
+        material={mats.ganache}
+        position={[0, y, 0]}
+        castShadow
+        receiveShadow
+      />
+      {[start, start + len].map((theta, i) => (
+        <group key={i} rotation={[0, theta - Math.PI / 2, 0]}>
+          <mesh
+            geometry={geo.face}
+            material={mats.ganacheFace}
+            position={[GAN_R / 2, y, 0]}
+          />
+        </group>
+      ))}
+    </group>
+  );
+}
+
+/** Soft warm steam rising off the fresh ganache. */
+function Steam() {
+  const tex = useMemo(
+    () =>
+      canvasTex((g, S) => {
+        const grad = g.createRadialGradient(
+          S / 2,
+          S / 2,
+          0,
+          S / 2,
+          S / 2,
+          S / 2,
+        );
+        grad.addColorStop(0, "rgba(255,255,255,0.6)");
+        grad.addColorStop(0.45, "rgba(255,255,255,0.18)");
+        grad.addColorStop(1, "rgba(255,255,255,0)");
+        g.fillStyle = grad;
+        g.fillRect(0, 0, S, S);
+      }, true),
+    [],
+  );
+  const puffs = useMemo(() => {
+    const r = rng(99);
+    return Array.from({ length: 14 }, () => ({
+      x: (r() - 0.5) * 1.5,
+      z: (r() - 0.5) * 0.8,
+      off: r(),
+      speed: 0.08 + r() * 0.05,
+      s: 0.28 + r() * 0.32,
+      sway: r() * Math.PI * 2,
+      mat: new THREE.MeshBasicMaterial({
+        map: tex,
+        color: "#FFE9D6",
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+      }),
+    }));
+  }, [tex]);
+  const plane = useMemo(() => new THREE.PlaneGeometry(1, 1), []);
+  const refs = useRef<(THREE.Mesh | null)[]>([]);
+  useFrame(({ clock, camera }) => {
+    const t = clock.elapsedTime;
+    const fade = clamp01((t - 2) / 2);
+    puffs.forEach((p, i) => {
+      const m = refs.current[i];
+      if (!m) return;
+      const life = (t * p.speed + p.off) % 1;
+      m.position.set(
+        p.x * (1 - life * 0.4) + Math.sin(t * 0.6 + p.sway) * 0.15 * life,
+        H + 0.6 + life * 1.2,
+        p.z,
+      );
+      m.quaternion.copy(camera.quaternion);
+      m.scale.setScalar(p.s * (0.5 + life * 1.3));
+      p.mat.opacity = Math.sin(life * Math.PI) * 0.1 * fade;
+    });
+  });
+  return (
+    <group>
+      {puffs.map((p, i) => (
+        <mesh
+          key={i}
+          ref={(el) => {
+            refs.current[i] = el;
+          }}
+          geometry={plane}
+          material={p.mat}
+          renderOrder={2}
+        />
+      ))}
+    </group>
+  );
+}
+
 /** A wedge of cake between angles [start, start+len], with both cut faces. */
 function Section({
   start,
@@ -465,8 +734,8 @@ function Section({
         len,
       ),
       top: new THREE.CylinderGeometry(
-        R + COAT,
-        R + COAT,
+        R + COAT - 0.002,
+        R + COAT - 0.002,
         TOP_H,
         120,
         1,
@@ -521,7 +790,7 @@ function Section({
       ))}
       <mesh
         geometry={coat.side}
-        material={mats.cream}
+        material={mats.coatSide}
         position={[0, H / 2, 0]}
         castShadow
         receiveShadow
@@ -567,7 +836,10 @@ function Section({
 
       <Shavings start={start} len={len} mats={mats} seed={seed} />
 
-      <group position={[0, H, 0]}>
+      <Pour start={start} len={len} mats={mats} at={0.1} />
+      <Drips start={start} len={len} mats={mats} seed={seed} at={0.7} />
+
+      <group position={[0, H + GAN, 0]}>
         <TopPile
           start={start}
           len={len}
@@ -644,20 +916,102 @@ function Stand({ mats }: { mats: Mats }) {
   );
 }
 
-/** Slow showcase sway plus a gentle tilt toward the pointer. */
+/**
+ * 360° turntable: drag (mouse or finger) to spin the cake all the way round,
+ * with momentum when you let go; mouse drags also tilt it a little. After a
+ * moment without input it eases into a slow, continuous showcase turn.
+ * Everything is damped, so the motion never jumps.
+ */
 function Showcase({ children }: { children: React.ReactNode }) {
   const ref = useRef<THREE.Group>(null);
+  const gl = useThree((s) => s.gl);
+  const st = useRef({
+    yaw: -0.55,
+    vel: 0,
+    tilt: 0,
+    drag: false,
+    x: 0,
+    y: 0,
+    last: 0,
+    idleAt: -1e9,
+  });
+
+  useEffect(() => {
+    const el = gl.domElement;
+    const s = st.current;
+    el.style.cursor = "grab";
+    // Vertical swipes keep scrolling the page on touch screens.
+    el.style.touchAction = "pan-y";
+    const down = (e: PointerEvent) => {
+      if (e.button !== 0) return;
+      s.drag = true;
+      s.x = e.clientX;
+      s.y = e.clientY;
+      s.last = performance.now();
+      s.vel = 0;
+      el.setPointerCapture(e.pointerId);
+      el.style.cursor = "grabbing";
+    };
+    const move = (e: PointerEvent) => {
+      if (!s.drag) return;
+      const now = performance.now();
+      const dt = Math.max(8, now - s.last) / 1000;
+      const d = (e.clientX - s.x) * 0.0105;
+      s.yaw += d;
+      s.vel = s.vel * 0.4 + (d / dt) * 0.6;
+      if (e.pointerType === "mouse")
+        s.tilt = Math.min(
+          0.32,
+          Math.max(-0.22, s.tilt + (e.clientY - s.y) * 0.003),
+        );
+      s.x = e.clientX;
+      s.y = e.clientY;
+      s.last = now;
+    };
+    const up = (e: PointerEvent) => {
+      if (!s.drag) return;
+      s.drag = false;
+      s.idleAt = performance.now();
+      // A drag that stopped before release should not fling.
+      if (s.idleAt - s.last > 90) s.vel = 0;
+      s.vel = Math.max(-9, Math.min(9, s.vel));
+      el.style.cursor = "grab";
+      if (el.hasPointerCapture(e.pointerId))
+        el.releasePointerCapture(e.pointerId);
+    };
+    el.addEventListener("pointerdown", down);
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+    return () => {
+      el.removeEventListener("pointerdown", down);
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerup", up);
+      el.removeEventListener("pointercancel", up);
+    };
+  }, [gl]);
+
   useFrame(({ clock, pointer }, dt) => {
     const g = ref.current;
     if (!g) return;
-    const t = clock.elapsedTime;
-    const goalY = -0.55 + Math.sin(t * 0.22) * 0.5 + pointer.x * 0.25;
-    const goalX = -pointer.y * 0.06;
-    const k = Math.min(1, dt * 2.5);
-    g.rotation.y += (goalY - g.rotation.y) * k;
-    g.rotation.x += (goalX - g.rotation.x) * k;
-    g.position.y = Math.sin(t * 0.8) * 0.02;
+    const s = st.current;
+    const d = Math.min(dt, 0.05);
+    if (!s.drag) {
+      // Momentum fades out; after 2.5 s idle, ease into a slow auto-turn.
+      const idle = performance.now() - s.idleAt > 2500;
+      const goal = idle ? 0.22 : 0;
+      const rate = Math.abs(s.vel) > Math.abs(goal) ? 2.2 : 0.7;
+      s.vel += (goal - s.vel) * (1 - Math.exp(-d * rate));
+      s.yaw += s.vel * d;
+      s.tilt *= Math.exp(-d * 0.8);
+    }
+    const follow = 1 - Math.exp(-d * 12);
+    g.rotation.y += (s.yaw - g.rotation.y) * follow;
+    const goalX = s.tilt + (s.drag ? 0 : -pointer.y * 0.05);
+    g.rotation.x += (goalX - g.rotation.x) * (1 - Math.exp(-d * 5));
+    g.position.y = Math.sin(clock.elapsedTime * 0.8) * 0.02;
   });
+
   return (
     <group ref={ref} rotation={[0, -0.55, 0]}>
       {children}
@@ -786,8 +1140,8 @@ function Scene() {
         color="#FFF1DE"
         castShadow
         shadow-mapSize={[2048, 2048]}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.02}
+        shadow-bias={-0.0006}
+        shadow-normalBias={0.035}
         shadow-camera-left={-3}
         shadow-camera-right={3}
         shadow-camera-top={3}
@@ -816,6 +1170,7 @@ function Scene() {
           />
           <Slice mats={mats} rosette={rosette} />
         </Showcase>
+        <Steam />
         <ContactShadows
           position={[0, -0.93, 0]}
           opacity={0.6}
@@ -841,7 +1196,7 @@ export default function HeroCake3D({
     <Canvas
       className={className}
       frameloop={active ? "always" : "never"}
-      dpr={[1, 1.75]}
+      dpr={[1, 2]}
       shadows
       camera={{ position: [0, 2.05, 6.5], fov: 33 }}
       gl={{ antialias: true, alpha: true }}

@@ -16,7 +16,15 @@ import {
 import { getBranch } from "@/data/branches";
 import { useMounted } from "@/lib/hooks";
 import { cartMessage, messengerLink, whatsappLink } from "@/lib/order";
-import { useCart, type CartItem } from "@/lib/store/cart";
+import { CAKE_SIZES, servesFor, weightLabel } from "@/data/builder";
+import {
+  MIN_QTY,
+  linePrice,
+  snapSize,
+  stepSize,
+  useCart,
+  type CartItem,
+} from "@/lib/store/cart";
 import { npr } from "@/lib/time";
 import { useScrollLock } from "../providers/Providers";
 import { BranchToggle, branchLabel, useBranch } from "./BranchPrice";
@@ -45,7 +53,10 @@ export default function OrderList() {
   }, [open, setOpen]);
 
   const notHere = list.filter((i) => i.onlyAt && !i.onlyAt.includes(branch));
-  const total = list.reduce((n, i) => n + (i.prices[branch] ?? 0) * i.qty, 0);
+  const total = list.reduce(
+    (n, i) => n + linePrice(i, i.prices[branch] ?? 0),
+    0,
+  );
   const missing = list.some((i) => i.prices[branch] === undefined);
   const message = cartMessage(list, branch);
   const wa = whatsappLink(branch, message);
@@ -61,6 +72,7 @@ export default function OrderList() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.9 }}
             transition={{ duration: 0.35, ease: EASE }}
+            data-float-order
             className="fixed bottom-5 right-5 z-[90] flex h-12 items-center gap-2 rounded-full bg-caramel-400 pl-4 pr-5 text-sm font-semibold text-cocoa-950 shadow-xl shadow-black/40"
             aria-label={`Open your order: ${list.length} selected`}
           >
@@ -134,6 +146,8 @@ export default function OrderList() {
                   {list.map((i) => {
                     const each = i.prices[branch];
                     const unit = i.unit === "per_lb" ? "lb" : "pc";
+                    const cake = i.unit === "per_lb";
+                    const serves = cake ? servesFor(snapSize(i.qty)) : null;
                     return (
                       <motion.li
                         key={i.id}
@@ -167,7 +181,7 @@ export default function OrderList() {
                           </div>
                           <p className="text-xs text-cream-50/50">
                             {each !== undefined
-                              ? `${npr(each)} / ${unit}`
+                              ? `${npr(each)} / ${unit}${serves ? ` · ${serves.toLowerCase()}` : ""}`
                               : i.onlyAt && !i.onlyAt.includes(branch)
                                 ? `Only at ${i.onlyAt.map(branchLabel).join(" & ")}`
                                 : "Price confirmed by the branch"}
@@ -176,27 +190,42 @@ export default function OrderList() {
                             <div className="flex items-center rounded-full border border-cream-50/15">
                               <button
                                 type="button"
-                                onClick={() => setQty(i.id, i.qty - 1)}
+                                onClick={() =>
+                                  setQty(
+                                    i.id,
+                                    cake ? stepSize(i.qty, -1) : i.qty - 1,
+                                  )
+                                }
+                                disabled={i.qty <= MIN_QTY[i.unit]}
                                 aria-label={`Less ${i.name}`}
-                                className="grid size-8 place-items-center"
+                                className="grid size-8 place-items-center disabled:opacity-30"
                               >
                                 <IconMinus size={14} />
                               </button>
-                              <span className="w-12 text-center text-sm tabular-nums">
-                                {i.qty} {unit}
+                              <span className="w-14 text-center text-sm tabular-nums">
+                                {cake ? weightLabel(i.qty) : `${i.qty} ${unit}`}
                               </span>
                               <button
                                 type="button"
-                                onClick={() => setQty(i.id, i.qty + 1)}
+                                onClick={() =>
+                                  setQty(
+                                    i.id,
+                                    cake ? stepSize(i.qty, 1) : i.qty + 1,
+                                  )
+                                }
+                                disabled={
+                                  cake &&
+                                  i.qty >= CAKE_SIZES[CAKE_SIZES.length - 1]
+                                }
                                 aria-label={`More ${i.name}`}
-                                className="grid size-8 place-items-center"
+                                className="grid size-8 place-items-center disabled:opacity-30"
                               >
                                 <IconPlus size={14} />
                               </button>
                             </div>
                             {each !== undefined && (
                               <span className="text-sm font-semibold tabular-nums text-caramel-300">
-                                {npr(each * i.qty)}
+                                {npr(linePrice(i, each))}
                               </span>
                             )}
                           </div>
@@ -275,6 +304,7 @@ export default function OrderList() {
 export function SelectButton({
   p,
   variant = "chip",
+  qty,
 }: {
   p: {
     id: string;
@@ -285,6 +315,8 @@ export function SelectButton({
     onlyAt?: CartItem["onlyAt"];
   };
   variant?: "chip" | "wide";
+  /** Size (lb) or count to add with; defaults to 1. */
+  qty?: number;
 }) {
   const mounted = useMounted();
   const selected = useCart(
@@ -297,14 +329,17 @@ export function SelectButton({
       aria-pressed={selected}
       onClick={(e) => {
         e.stopPropagation();
-        toggle({
-          id: p.id,
-          name: p.name,
-          image: p.image.src,
-          unit: p.unit,
-          prices: p.prices,
-          onlyAt: p.onlyAt,
-        });
+        toggle(
+          {
+            id: p.id,
+            name: p.name,
+            image: p.image.src,
+            unit: p.unit,
+            prices: p.prices,
+            onlyAt: p.onlyAt,
+          },
+          qty,
+        );
       }}
       className={
         variant === "wide"

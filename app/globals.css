@@ -233,3 +233,13 @@ html.lenis body {
 .skip-preloader .preloader-root {
   display: none;
 }
+
+/* Cake Studio has its own bottom action bar: lift the floating buttons. */
+body:has([data-studio-bar]) [data-float-order] {
+  bottom: 6.5rem;
+}
+@media (max-width: 1023px) {
+  body:has([data-studio-bar]) [data-music-toggle] {
+    bottom: 6.5rem;
+  }
+}

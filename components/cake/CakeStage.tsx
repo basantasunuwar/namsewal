@@ -33,8 +33,14 @@ export default function CakeStage({
   className,
   force2D = false,
   showpiece = false,
+  overlay,
   ...props
-}: Cake3DProps & { force2D?: boolean; showpiece?: boolean }) {
+}: Cake3DProps & {
+  force2D?: boolean;
+  showpiece?: boolean;
+  /** Extra layer drawn over the cake; told whether the 3D cake is showing. */
+  overlay?: (is3D: boolean) => React.ReactNode;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const can3D = useCan3D();
   const reduce = useReducedMotion();
@@ -52,6 +58,7 @@ export default function CakeStage({
       ) : (
         <Cake2D config={props.config} className="size-full" />
       )}
+      {can3D !== null && overlay?.(!!use3D)}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useInView, useScroll, useTransform } from "framer-motion";
 import { ScrubText } from "../ui/motion";
 import Link from "next/link";
 import { useRef } from "react";
@@ -11,7 +11,7 @@ import {
   IconPencilHeart,
 } from "@tabler/icons-react";
 import { GREETING } from "@/data/brand";
-import JoinedHands from "../ui/JoinedHands";
+import JoinedHands, { JOIN_LOOP_S } from "../ui/JoinedHands";
 import { branchCities } from "@/data/branches";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -35,12 +35,18 @@ const PILLARS = [
   },
 ];
 
-/** Circular badge with the greeting running round it. */
+/**
+ * Circular badge with the greeting running round it. Once in view the hands
+ * greet again and again: they come together, press with a small bow and a
+ * glow, stay joined for most of the beat, then open briefly.
+ */
 function Seal({ className }: { className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const met = useInView(ref, { once: true, margin: "-20% 0px" });
   const text =
     "NAMSEWAL · TWO HANDS, ONE WARM WELCOME · FROM OUR OVEN TO YOUR TABLE · ";
   return (
-    <div className={className} aria-hidden>
+    <div ref={ref} className={className} aria-hidden>
       <motion.svg
         viewBox="0 0 200 200"
         className="size-full"
@@ -60,13 +66,31 @@ function Seal({ className }: { className?: string }) {
         </text>
       </motion.svg>
       <div className="absolute inset-[26%] flex items-center justify-center rounded-full bg-caramel-400 text-cocoa-950 shadow-[0_20px_50px_-15px_rgba(212,163,115,0.6)]">
-        <JoinedHands
-          loop
-          className="size-[62%]"
-          fill="#F6DDBF"
-          line="#2A140B"
-          sleeve="#2A140B"
-        />
+        {/* a small bow each time the palms meet (same rhythm as the hands) */}
+        <motion.div
+          className="grid size-[62%] place-items-center"
+          animate={
+            met
+              ? { scale: [1, 1, 0.94, 1.03, 1, 1], y: [0, 0, 2, 0, 0, 0] }
+              : { scale: 1, y: 0 }
+          }
+          transition={{
+            duration: JOIN_LOOP_S,
+            times: [0, 0.19, 0.25, 0.33, 0.42, 1],
+            ease: "easeInOut",
+            repeat: Infinity,
+          }}
+        >
+          <JoinedHands
+            loop={met}
+            joined={false}
+            glow
+            className="size-full"
+            fill="#F6DDBF"
+            line="#2A140B"
+            sleeve="#2A140B"
+          />
+        </motion.div>
       </div>
     </div>
   );

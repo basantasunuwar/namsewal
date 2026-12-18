@@ -401,7 +401,16 @@ export default function Hero() {
           }
           transition={{ duration: 1.4, ease: EASE, delay: 0.25 }}
         >
-          <CakeStage config={BLACK_FOREST} showpiece className="size-full" />
+          <div data-cursor="hide" className="size-full">
+            <CakeStage config={BLACK_FOREST} showpiece className="size-full" />
+          </div>
+          <p
+            aria-hidden
+            className="pointer-events-none absolute bottom-4 left-1/2 hidden -translate-x-1/2 items-center gap-2 whitespace-nowrap text-[11px] uppercase tracking-[0.25em] text-cream-50/40 motion-reduce:hidden sm:bottom-10 sm:flex lg:left-1/3"
+          >
+            <span className="inline-block animate-bob">↻</span> Drag to spin
+            360°
+          </p>
           <Link
             href="/black-forest"
             className="absolute bottom-4 right-4 rounded-full border border-cream-50/15 bg-cocoa-950/60 px-4 py-2 text-xs backdrop-blur-md transition-colors hover:border-caramel-400 sm:bottom-10 sm:right-0"

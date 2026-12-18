@@ -1,13 +1,14 @@
 "use client";
 
 import {
+  animate,
   motion,
   useMotionValue,
   useTransform,
   type MotionValue,
   type Transition,
 } from "framer-motion";
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
 
 /**
  * The Namsewal greeting: two hands joined palm to palm, fingertips meeting,
@@ -25,16 +26,30 @@ const mirror = (d: string) =>
     (_m, x: string, y: string) => `${+(64 - Number(x)).toFixed(2)} ${y}`,
   );
 
+// Right hand, seen from the front: the index finger runs up the centre with
+// the middle fingertip just peeking above it; the thumb rests beside the
+// centre seam below it, nail facing out; the palm heel rounds into the wrist.
 const HAND =
-  "M32 3C34 3.4 35.4 5.2 36 7.8L38.2 16.2C38.7 18.2 39.6 20 40.6 22C42.4 25.4 43.6 29.4 43.6 33.4C43.6 37.8 42.2 41.6 39.8 44.6L38.6 49L32 49Z";
+  "M32 1.8C33.6 1.8 34.9 3 35.4 4.8C36.9 7 37.7 10.6 38.1 14.6C38.5 18.6 39.2 22.4 40.3 26.2C41.6 30.6 42.4 35 41.9 39.2C41.5 42.4 40 45.2 39.2 48.6L32 48.6Z";
+const INDEX =
+  "M32 4.7C33.7 4.1 35.6 4.9 36.1 7C36.8 10.4 37.1 14.8 37.3 18.8C37.4 21 37.1 23 36.5 24.8L32 25.6Z";
+const INDEX_EDGE =
+  "M32 4.7C33.7 4.1 35.6 4.9 36.1 7C36.8 10.4 37.1 14.8 37.3 18.8C37.4 21 37.1 23 36.5 24.8";
+const CREASES =
+  "M32.6 11.1Q34.4 11.6 36.2 11.2M32.7 17.3Q34.7 17.9 36.6 17.4M33.2 6.2Q34.4 5.7 35.4 6.4";
 const THUMB =
-  "M40.2 42.4C39.8 38.4 38.4 35.2 36.7 32.8L36.5 26C36.6 24.4 36 23.2 34.8 23C33.6 22.8 32.6 23.8 32.6 25.6L32.6 33";
-const NAIL = "M33.5 24.9Q34.9 24.2 35.8 25.4";
-const FINGERS = "M34.6 8.8Q36.4 12.4 37.1 16.8M37.3 19.2Q39.4 22.2 40.4 26";
+  "M32 25.6C32.3 24.1 34.9 23.8 35.5 25.6C36 28.5 36.1 31.8 36.7 35C37.3 38 38.6 40.6 40.4 42.6C39.4 44.4 39 46.4 39 48.6L32 48.6Z";
+const THUMB_EDGE =
+  "M32 25.6C32.3 24.1 34.9 23.8 35.5 25.6C36 28.5 36.1 31.8 36.7 35C37.3 38 38.6 40.6 40.4 42.6";
+const NAIL =
+  "M32.7 26.2C32.9 25 34.7 24.9 35 26.1L35 28.4C34.4 29 33.1 29 32.8 28.4Z";
+const THUMB_CREASE = "M32.5 32.2Q34.3 32.7 36 32.1";
+const PALM = "M38.2 30Q39.6 34 39.4 38";
 const SLEEVE =
   "M32.8 48L38.9 47.2C40.8 50.8 43 55 45.4 59.6L37.2 61.4C36 57 34.6 52.4 32.8 48Z";
 const CUFF = "M33.6 50.6L40.1 49.6";
-const SEAM = "M32 4.5V24";
+const FOLD = "M36.2 52.4Q38.6 55.6 40 59.8";
+const SEAM = "M32 2.6V47";
 const RAYS = [-62, -38, -14, 14, 38, 62].map((deg) => {
   const r = (deg * Math.PI) / 180;
   const [x1, y1] = [32 + Math.sin(r) * 15, 22 - Math.cos(r) * 15];
@@ -42,32 +57,35 @@ const RAYS = [-62, -38, -14, 14, 38, 62].map((deg) => {
   return `M${x1.toFixed(2)} ${y1.toFixed(2)}L${x2.toFixed(2)} ${y2.toFixed(2)}`;
 });
 
+const RIGHT = {
+  hand: HAND,
+  index: INDEX,
+  indexEdge: INDEX_EDGE,
+  creases: CREASES,
+  thumb: THUMB,
+  thumbEdge: THUMB_EDGE,
+  nail: NAIL,
+  thumbCrease: THUMB_CREASE,
+  palm: PALM,
+  sleeve: SLEEVE,
+  cuff: CUFF,
+  fold: FOLD,
+};
 const SHAPES = {
-  right: {
-    hand: HAND,
-    thumb: THUMB,
-    nail: NAIL,
-    fingers: FINGERS,
-    sleeve: SLEEVE,
-    cuff: CUFF,
-  },
-  left: {
-    hand: mirror(HAND),
-    thumb: mirror(THUMB),
-    nail: mirror(NAIL),
-    fingers: mirror(FINGERS),
-    sleeve: mirror(SLEEVE),
-    cuff: mirror(CUFF),
-  },
+  right: RIGHT,
+  left: Object.fromEntries(
+    Object.entries(RIGHT).map(([k, d]) => [k, mirror(d)]),
+  ) as typeof RIGHT,
 };
 
 const APART = 3; // how far each hand moves out
 const TILT = 9; // degrees each hand opens at the wrist
-const SPRING: Transition = { type: "spring", stiffness: 220, damping: 20 };
+/** One repeat of the `loop` greeting: join quickly, press, hold, open briefly. */
+export const JOIN_LOOP_S = 3.6;
 const LOOP: Transition = {
-  duration: 3.8,
-  times: [0, 0.18, 0.86, 1],
-  ease: "easeInOut",
+  duration: JOIN_LOOP_S,
+  times: [0, 0.2, 0.84, 1],
+  ease: ["easeOut", "linear", "easeInOut"],
   repeat: Infinity,
 };
 
@@ -110,93 +128,148 @@ function Hand({
   progress: MotionValue<number> | null;
 }) {
   const p = side < 0 ? SHAPES.left : SHAPES.right;
-  const fallback = useMotionValue(1);
-  const src = progress ?? fallback;
-  const x = useTransform(src, [0, 1], [side * APART, 0]);
-  const rotate = useTransform(src, [0, 1], [side * TILT, 0]);
-  const apart = { x: side * APART, rotate: side * TILT };
+  const ref = useRef<SVGGElement>(null);
+  // 0 = apart, 1 = joined. Driven by `progress`, the loop or `joined`.
+  const own = useMotionValue(joined && !loop ? 1 : 0);
+  const src = progress ?? own;
+
+  useEffect(() => {
+    if (progress) return;
+    const c = loop
+      ? animate(own, [0, 1, 1, 0], {
+          duration: JOIN_LOOP_S,
+          times: [0, 0.2, 0.84, 1],
+          ease: ["easeOut", "linear", "easeInOut"],
+          repeat: Infinity,
+        })
+      : animate(own, joined ? 1 : 0, {
+          type: "spring",
+          stiffness: 220,
+          damping: 20,
+        });
+    return () => c.stop();
+  }, [progress, loop, joined, own]);
+
+  // Written straight to the transform attribute with an explicit wrist pivot
+  // (framer's SVG transform-origin handling swung the two hands unevenly).
+  const transformAt = (v: number) => {
+    const k = 1 - v;
+    return `translate(${(side * APART * k).toFixed(3)} 0) rotate(${(side * TILT * k).toFixed(3)} ${side < 0 ? 28 : 36} 61)`;
+  };
+  useEffect(() => {
+    const g = ref.current;
+    if (!g) return;
+    const apply = (v: number) => g.setAttribute("transform", transformAt(v));
+    apply(src.get());
+    return src.on("change", apply);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [src, side]);
 
   return (
-    <motion.g
-      style={{
-        transformBox: "fill-box",
-        transformOrigin: side < 0 ? "70% 100%" : "30% 100%",
-        ...(progress ? { x, rotate } : {}),
-      }}
-      initial={false}
-      animate={
-        progress
-          ? undefined
-          : loop
-            ? {
-                x: [apart.x, 0, 0, apart.x],
-                rotate: [apart.rotate, 0, 0, apart.rotate],
-              }
-            : joined
-              ? { x: 0, rotate: 0 }
-              : apart
-      }
-      transition={loop ? LOOP : SPRING}
-    >
+    <g ref={ref} transform={transformAt(src.get())}>
       <path
         d={p.sleeve}
         fill={sleeve}
         stroke={line}
-        strokeWidth={1.1}
+        strokeWidth={0.7}
         strokeLinejoin="round"
+      />
+      <path d={p.sleeve} fill={`url(#${ids.shade})`} />
+      <path
+        d={p.fold}
+        stroke="#000"
+        strokeOpacity={0.18}
+        strokeWidth={0.7}
+        strokeLinecap="round"
+        fill="none"
       />
       <path
         d={p.cuff}
         stroke={line}
         strokeOpacity={0.45}
-        strokeWidth={0.9}
+        strokeWidth={0.8}
         strokeLinecap="round"
       />
+
+      {/* palm + the fingers behind (a little darker, they sit further back) */}
       <path d={p.hand} fill={fill} />
       <path d={p.hand} fill={`url(#${ids.shade})`} />
-      <path d={p.hand} fill={`url(#${ids.hi})`} />
+      <path d={p.hand} fill="#7A3A1C" fillOpacity={0.14} />
+      <path
+        d={p.palm}
+        fill="none"
+        stroke={line}
+        strokeOpacity={0.25}
+        strokeWidth={0.5}
+        strokeLinecap="round"
+      />
+
+      {/* index finger in front */}
+      <path d={p.index} fill={fill} />
+      <path d={p.index} fill={`url(#${ids.hi})`} />
+      <path
+        d={p.creases}
+        fill="none"
+        stroke={line}
+        strokeOpacity={0.32}
+        strokeWidth={0.45}
+        strokeLinecap="round"
+      />
+
       <path
         d={p.hand}
         fill="none"
         stroke={line}
-        strokeWidth={1.1}
+        strokeOpacity={0.8}
+        strokeWidth={0.65}
         strokeLinejoin="round"
       />
       <path
-        d={p.fingers}
+        d={p.indexEdge}
         fill="none"
         stroke={line}
-        strokeOpacity={0.4}
-        strokeWidth={0.8}
+        strokeOpacity={0.65}
+        strokeWidth={0.55}
         strokeLinecap="round"
       />
-      {/* thumb: a soft contact shadow, then its edge */}
+
+      {/* thumb resting in front: contact shadow, skin, edge, nail */}
       <path
-        d={p.thumb}
+        d={p.thumbEdge}
         fill="none"
         stroke="#000"
-        strokeOpacity={0.14}
-        strokeWidth={2.6}
-        strokeLinecap="round"
-        transform={`translate(${side * 0.7} 0.6)`}
+        strokeOpacity={0.18}
+        strokeWidth={1.6}
+        transform={`translate(${side * 0.6} 0.5)`}
       />
+      <path d={p.thumb} fill={fill} />
+      <path d={p.thumb} fill={`url(#${ids.hi})`} opacity={0.6} />
       <path
-        d={p.thumb}
+        d={p.thumbEdge}
         fill="none"
         stroke={line}
-        strokeWidth={1}
+        strokeOpacity={0.75}
+        strokeWidth={0.6}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
         d={p.nail}
+        fill="#fff"
+        fillOpacity={0.45}
+        stroke={line}
+        strokeOpacity={0.45}
+        strokeWidth={0.4}
+      />
+      <path
+        d={p.thumbCrease}
         fill="none"
         stroke={line}
-        strokeOpacity={0.5}
-        strokeWidth={0.7}
+        strokeOpacity={0.32}
+        strokeWidth={0.45}
         strokeLinecap="round"
       />
-    </motion.g>
+    </g>
   );
 }
 
@@ -237,8 +310,8 @@ export default function JoinedHands({
           gradientUnits="userSpaceOnUse"
           spreadMethod="reflect"
         >
-          <stop offset="0" stopColor="#000" stopOpacity="0" />
-          <stop offset="1" stopColor="#000" stopOpacity="0.2" />
+          <stop offset="0" stopColor="#5A2A12" stopOpacity="0" />
+          <stop offset="1" stopColor="#5A2A12" stopOpacity="0.3" />
         </linearGradient>
         {/* light falling on the fingertips */}
         <linearGradient
@@ -246,7 +319,7 @@ export default function JoinedHands({
           x1="0"
           x2="0"
           y1="4"
-          y2="40"
+          y2="30"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0" stopColor="#fff" stopOpacity="0.35" />
@@ -259,17 +332,17 @@ export default function JoinedHands({
           initial={false}
           animate={
             loop
-              ? { opacity: [0, 0, 1, 0], scale: [0.8, 0.8, 1, 1.1] }
+              ? { opacity: [0, 0, 1, 0], scale: [0.7, 0.7, 1.08, 1.15] }
               : shown
                 ? { opacity: [0, 1, 0.55], scale: [0.7, 1.08, 1] }
                 : { opacity: 0, scale: 0.7 }
           }
           transition={
             loop
-              ? { ...LOOP, times: [0, 0.16, 0.3, 0.86] }
+              ? { ...LOOP, times: [0, 0.18, 0.3, 0.72], ease: "easeOut" }
               : { duration: 0.9, ease: "easeOut" }
           }
-          style={{ transformOrigin: "32px 22px" }}
+          style={{ originX: 0.5, originY: 1 }}
           stroke="#E2BD94"
           strokeWidth={1.3}
           strokeLinecap="round"
@@ -318,7 +391,7 @@ export default function JoinedHands({
         }
         transition={
           loop
-            ? { ...LOOP, times: [0.12, 0.18, 0.86, 0.9] }
+            ? { ...LOOP, times: [0.15, 0.2, 0.84, 0.88], ease: "linear" }
             : { duration: 0.25 }
         }
       />

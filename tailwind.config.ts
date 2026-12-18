@@ -64,6 +64,10 @@ const config: Config = {
           "0%, 100%": { transform: "translateY(0) rotate(-8deg)" },
           "50%": { transform: "translateY(8px) rotate(8deg)" },
         },
+        float: {
+          "0%, 100%": { transform: "translateY(0) rotate(-2deg)" },
+          "50%": { transform: "translateY(-10px) rotate(2deg)" },
+        },
         marquee: {
           from: { transform: "translateX(0)" },
           to: { transform: "translateX(-50%)" },
@@ -78,6 +82,7 @@ const config: Config = {
       },
       animation: {
         bob: "bob 2.4s ease-in-out infinite",
+        float: "float 4.2s ease-in-out infinite",
         marquee: "marquee 40s linear infinite",
         flicker: "flicker 1.6s ease-in-out infinite",
         // Hides the preloader even if JavaScript never runs.

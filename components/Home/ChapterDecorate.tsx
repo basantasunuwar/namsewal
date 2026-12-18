@@ -168,7 +168,7 @@ export default function ChapterDecorate({
 }) {
   return (
     <section
-      className="relative overflow-hidden bg-cocoa-900 py-28 sm:py-36"
+      className="relative overflow-hidden bg-cocoa-950 py-28 sm:py-36"
       aria-labelledby="ch4-title"
     >
       <div className="container-x">

@@ -4,6 +4,7 @@ import {
   FROSTINGS,
   SHAPES,
   SPONGES,
+  isMini,
   priceOf,
   type CakeConfig,
 } from "@/data/builder";
@@ -34,8 +35,12 @@ async function snapshot(stage: HTMLElement) {
   }
 }
 
-/** Builds a 1080×1350 PNG "cake card" and triggers a download. */
-export async function downloadCakeCard(stage: HTMLElement, c: CakeConfig) {
+/** Builds the 1080×1350 PNG "cake card" (the design picture sent with an order). */
+export async function cakeCardBlob(
+  stage: HTMLElement,
+  c: CakeConfig,
+  ref?: string,
+): Promise<Blob> {
   const W = 1080;
   const H = 1350;
   const cv = document.createElement("canvas");
@@ -79,7 +84,7 @@ export async function downloadCakeCard(stage: HTMLElement, c: CakeConfig) {
   ) => list.find((x) => x.id === id)?.label ?? String(id);
 
   const lines = [
-    `${label(SHAPES, c.shape)}${c.tiers > 1 ? ` · ${c.tiers} tiers` : ""} · ${c.weight} lb`,
+    `${label(SHAPES, c.shape)}${c.tiers > 1 ? ` · ${c.tiers} tiers` : ""} · ${isMini(c.weight) ? "½ lb mini cake" : `${c.weight} lb`}`,
     `${label(SPONGES, c.sponge)} sponge · ${label(FILLINGS, c.filling)}`,
     `${label(FROSTINGS, c.frosting) === c.frosting ? "Custom colour" : label(FROSTINGS, c.frosting)} frosting`,
   ];
@@ -94,13 +99,71 @@ export async function downloadCakeCard(stage: HTMLElement, c: CakeConfig) {
   ctx.fillStyle = "rgba(255,248,240,0.45)";
   ctx.font = `400 24px ${sans}`;
   ctx.fillText(
-    `*Estimate · pickup at ${getBranch(c.branch).city} · final price confirmed by the bakery`,
+    `*Estimate · ${c.delivery ? "delivery from" : "pickup at"} ${getBranch(c.branch).city} · final price confirmed by the bakery`,
     W / 2,
     1295,
   );
+  if (ref) {
+    ctx.fillStyle = "rgba(255,248,240,0.35)";
+    ctx.font = `500 22px ${sans}`;
+    ctx.fillText(`Order ref ${ref}`, W / 2, 1330);
+  }
 
-  const a = document.createElement("a");
-  a.download = "my-namsewal-cake.png";
-  a.href = cv.toDataURL("image/png");
-  a.click();
+  return new Promise((resolve, reject) =>
+    cv.toBlob(
+      (b) => (b ? resolve(b) : reject(new Error("No image"))),
+      "image/png",
+    ),
+  );
 }
+
+export const cakeCardName = (ref?: string) =>
+  `namsewal-cake${ref ? `-${ref}` : ""}.png`;
+
+/** Saves the cake card as a PNG file. */
+export async function downloadCakeCard(
+  stage: HTMLElement,
+  c: CakeConfig,
+  ref?: string,
+) {
+  const blob = await cakeCardBlob(stage, c, ref);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.download = cakeCardName(ref);
+  a.href = url;
+  a.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+/**
+ * Opens the phone's share sheet with the cake picture and the order text
+ * (e.g. straight into a WhatsApp chat). Returns false where sharing files
+ * isn't supported (most desktops), so the caller can fall back.
+ */
+export async function shareCakeCard(
+  stage: HTMLElement,
+  c: CakeConfig,
+  text: string,
+  ref?: string,
+) {
+  const blob = await cakeCardBlob(stage, c, ref);
+  const file = new File([blob], cakeCardName(ref), { type: "image/png" });
+  if (!navigator.canShare?.({ files: [file] })) return false;
+  try {
+    await navigator.share({ files: [file], text });
+  } catch (e) {
+    // The visitor closed the share sheet: that's fine, not a failure.
+    if ((e as DOMException).name !== "AbortError") throw e;
+  }
+  return true;
+}
+
+/** Can this browser share image files (phones, mostly)? */
+export const canShareFiles = () => {
+  try {
+    const f = new File([new Blob()], "x.png", { type: "image/png" });
+    return !!navigator.canShare?.({ files: [f] });
+  } catch {
+    return false;
+  }
+};

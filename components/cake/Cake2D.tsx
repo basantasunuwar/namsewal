@@ -29,7 +29,9 @@ export default function Cake2D({
     FILLINGS.find((f) => f.id === config.filling)?.color ?? "#FFF8F0";
   const naked = config.frosting === "naked";
   const frost = naked ? "#FBF3E6" : config.frosting;
-  const scale = { 1: 1, 2: 1.08, 3: 1.16, 5: 1.26 }[config.weight];
+  const scale = { 0.5: 0.88, 1: 1, 2: 1.08, 3: 1.16, 4: 1.21, 5: 1.26 }[
+    config.weight
+  ];
   const tierH = 62;
   const baseW = 220 * scale;
   const tiers = Array.from({ length: config.tiers }, (_, i) => ({
