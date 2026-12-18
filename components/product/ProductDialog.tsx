@@ -15,9 +15,11 @@ import {
 import { CUSTOMIZATION_FEE, type Product } from "@/data/catalog";
 import { cn } from "@/lib/utils";
 import { messengerLink, productMessage, whatsappLink } from "@/lib/order";
+import { BRANCH_IDS } from "@/data/branches";
 import { BranchToggle, Price, branchLabel, useBranch } from "./BranchPrice";
 import { npr } from "@/lib/time";
 import { useScrollLock } from "../providers/Providers";
+import { SelectButton } from "./OrderList";
 
 export type DialogProduct = Pick<
   Product,
@@ -30,6 +32,9 @@ export type DialogProduct = Pick<
   | "unit"
   | "customizable"
   | "image"
+  | "onlyAt"
+  | "credit"
+  | "extra"
 > & { sponge?: string };
 
 export default function ProductDialog({
@@ -61,8 +66,13 @@ export default function ProductDialog({
   }, [product, onClose, onNext, onPrev]);
 
   const branch = useBranch();
+  // An item sold only at some branches is ordered from the first of them.
+  const orderFrom =
+    product?.onlyAt?.length && !product.onlyAt.includes(branch)
+      ? product.onlyAt[0]
+      : branch;
   const wa = product
-    ? whatsappLink(branch, productMessage(product, branch))
+    ? whatsappLink(orderFrom, productMessage(product, orderFrom))
     : null;
   const fee = CUSTOMIZATION_FEE[branch];
 
@@ -156,17 +166,39 @@ export default function ProductDialog({
 
             <div className="flex flex-col gap-6 p-7 sm:p-10">
               <div>
-                <Link
-                  href={`/${product.categorySlug}`}
-                  className="eyebrow hover:underline"
-                >
-                  {product.categoryName}
-                </Link>
+                {product.extra ? (
+                  <p className="eyebrow">
+                    {product.onlyAt?.length
+                      ? `${product.onlyAt.map(branchLabel).join(" & ")} only`
+                      : "Cake"}
+                  </p>
+                ) : (
+                  <Link
+                    href={`/${product.categorySlug}`}
+                    className="eyebrow hover:underline"
+                  >
+                    {product.categoryName}
+                  </Link>
+                )}
                 <h2 id="product-title" className="mt-2 font-display text-4xl">
                   {product.name}
                 </h2>
                 {position && (
                   <p className="mt-1 text-sm text-cream-50/40">{position}</p>
+                )}
+                {product.credit && (
+                  <p className="mt-2 text-xs text-cream-50/45">
+                    Photo for illustration by{" "}
+                    <a
+                      href={product.credit.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline hover:text-cream-50"
+                    >
+                      {product.credit.name}
+                    </a>{" "}
+                    on Pexels. Ours is made fresh to order.
+                  </p>
                 )}
               </div>
               <div className="rounded-2xl border border-cream-50/10 p-5">
@@ -174,6 +206,7 @@ export default function ProductDialog({
                 <p className="mt-4 flex items-baseline gap-2">
                   <Price
                     prices={product.prices}
+                    onlyAt={product.onlyAt}
                     className="font-display text-4xl text-caramel-300"
                     missingClassName="text-lg text-cream-50/70"
                   />
@@ -183,8 +216,13 @@ export default function ProductDialog({
                     </span>
                   )}
                 </p>
-                <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-cream-50/10 text-sm">
-                  {(["itahari", "kathmandu"] as const).map((b) => (
+                <dl
+                  className="mt-4 grid gap-px overflow-hidden rounded-xl bg-cream-50/10 text-sm"
+                  style={{
+                    gridTemplateColumns: `repeat(${Math.min(BRANCH_IDS.length, 3)}, minmax(0, 1fr))`,
+                  }}
+                >
+                  {BRANCH_IDS.map((b) => (
                     <div
                       key={b}
                       className={cn(
@@ -198,25 +236,37 @@ export default function ProductDialog({
                       <dd className="font-semibold tabular-nums">
                         {product.prices[b] !== undefined
                           ? npr(product.prices[b]!)
-                          : "Ask the branch"}
+                          : product.onlyAt
+                            ? "Not sold here"
+                            : "Ask the branch"}
                       </dd>
                     </div>
                   ))}
                 </dl>
-                {product.customizable && fee !== undefined && (
-                  <p className="mt-3 text-sm text-cream-50/60">
-                    + {npr(fee)} for custom messages, colours or extra
-                    decorations. Final price confirmed by the bakery.
-                  </p>
-                )}
+                {product.customizable &&
+                  !product.extra &&
+                  fee !== undefined && (
+                    <p className="mt-3 text-sm text-cream-50/60">
+                      + {npr(fee)} for custom messages, colours or extra
+                      decorations. Final price confirmed by the bakery.
+                    </p>
+                  )}
               </div>
               <div className="mt-auto flex flex-col gap-3">
-                <Link
-                  href={`/build?sponge=${product.sponge ?? "vanilla"}`}
-                  className="btn-primary py-4"
-                >
-                  <IconSparkles size={18} /> Customise in the Cake Studio
-                </Link>
+                {!product.extra && (
+                  <Link
+                    href={`/build?sponge=${product.sponge ?? "vanilla"}`}
+                    className="btn-primary py-4"
+                  >
+                    <IconSparkles size={18} /> Customise in the Cake Studio
+                  </Link>
+                )}
+                <SelectButton p={product} variant="wide" />
+                {orderFrom !== branch && (
+                  <p className="text-sm text-cream-50/60">
+                    Order from our {branchLabel(orderFrom)} branch:
+                  </p>
+                )}
                 <div className="grid grid-cols-2 gap-3">
                   {wa && (
                     <a

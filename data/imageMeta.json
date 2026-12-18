@@ -92,6 +92,18 @@
     "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAACwAQCdASoIAAoAA4BaJZACdADzeHUAAP70tohCSGPksA6bDUSWxVIcErXflWDjpsDmYO9Jt9RTnZQUHBGAAA==",
     "poster": true
   },
+  "/assets/namsewal_ktm_menu.JPG": {
+    "w": 832,
+    "h": 1248,
+    "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAACwAQCdASoHAAoAA4BaJYwCdAEegFYAAP7q6zfw+N+iNI011HyP9xQgXUtrBGmpdTLlokZZBo3XEtqhtgAAAA==",
+    "poster": true
+  },
+  "/assets/namsewal_log.JPG": {
+    "w": 1024,
+    "h": 1024,
+    "blur": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAACwAQCdASoKAAoAA4BaJYgCdADzthZAAP70kLGSSzzih1PX6oGEygxo2zbmMkmYj/vEdNNVgPG82JAA",
+    "poster": true
+  },
   "/assets/offer_1.jpg": {
     "w": 960,
     "h": 960,
@@ -789,6 +801,21 @@
     "h": 1333,
     "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoKAAcAA4BaJZQAAupyp0h6fMAA/vG01g5Jp6iGzFNt8uI5Z6/QkjwYvyZITTXxohWIuPUWOAlrxJOc8IAAAA=="
   },
+  "/stock/blueberry.jpg": {
+    "w": 2000,
+    "h": 1333,
+    "blur": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAADQAQCdASoKAAcAA4BaJZwAAsaTfa7EAAD+wob4nsQ+cjSm40/rRec3g366jf1/sPuMFo71y8MINddkAAA="
+  },
+  "/stock/butterscotch.jpg": {
+    "w": 1333,
+    "h": 2000,
+    "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAQAgCdASoHAAoAA4BaJaACdAEUoc9RY8IAAN+N/jycPofxCX75/BT4CFN6qqQoF7dx44Cu0sNdtItEIQ4WRtt23cXYXDxB70mrT0bMgDIAAA=="
+  },
+  "/stock/cheesecake.jpg": {
+    "w": 2000,
+    "h": 1164,
+    "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADQAQCdASoKAAYAA4BaJQBOgB+ExH5IAAD+1irp0yyqqzwePAAa78l3VGRjZiGjSrol762L0Ub7DacQB857QEcwTk6Yc9TWTl+MAAAA"
+  },
   "/stock/chocolate.jpg": {
     "w": 2000,
     "h": 1333,
@@ -799,15 +826,275 @@
     "h": 1338,
     "blur": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAAAQAgCdASoKAAcAA4BaJYgCdAEQdp8o97xAAPyPvLGAf+iLE9j0irR13CmDhGiF0STE1v5l9jFtWCt0Cjj21VvmJDbSBgAA"
   },
+  "/stock/designs/10414167.jpg": {
+    "w": 788,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAACwAQCdASoGAAoAA4BaJZQAAuc+/BAAAP6DMkQpD0XcRWRNyEtbh3o5N/oAAA=="
+  },
+  "/stock/designs/10620458.jpg": {
+    "w": 1400,
+    "h": 788,
+    "blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADwAQCdASoKAAYAA4BaJYgCdADdpuNMv9AA/uhnqrBUlnrOuZ83f69w/IPc1+Bli3LLyV94jMLQbSfT23kSQuPtRGQ7GmiuAAA="
+  },
+  "/stock/designs/11054246.jpg": {
+    "w": 933,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAABwAQCdASoHAAoAA4BaJZwAApbkZAD+4Any+It1LKnVJBOfj7acrXfS9NHH4o64wOGXgAAA"
+  },
+  "/stock/designs/11745446.jpg": {
+    "w": 1400,
+    "h": 934,
+    "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoKAAcAA4BaJZACdAEfaw6LIQAA4mQ7haZXQrzO4smF/wApGrqWepwFRpRwyTuu2XzSjrPAvdVxmxaQRfn4AA=="
+  },
+  "/stock/designs/1291712.jpg": {
+    "w": 1400,
+    "h": 933,
+    "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADwAQCdASoKAAcAA4BaJYgCdAEO9EwQ+QAA/psGBE5OrSzNbq79EMcm7snVNG0YBBsMm1ef0+2aVDFwxwFVUjfgAAA="
+  },
+  "/stock/designs/15071187.jpg": {
+    "w": 933,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADQAQCdASoHAAoAA4BaJbACdAD0eNy7gAD+aXXRvLElZcPtOnLTp2lztmVn696gJ5sI0R09xHN55aNKp1ki3k0qPpj4koEqb8qHKGWQRhHHYWiHwAA="
+  },
+  "/stock/designs/15229830.jpg": {
+    "w": 933,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAACQAQCdASoHAAoAA4BaJZwAApn5UkAA/u7puKBqrJLMInxKKAni51Rt73heq2XDnsQNkyAA"
+  },
+  "/stock/designs/15266219.jpg": {
+    "w": 1120,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADQAQCdASoIAAoAA4BaJZwAAsfstWHKgAD+6yds+QmhjZNViTOs1By/+/qqfUkGqGLnXIeavsbRAZ040fj3ruFAAAA="
+  },
+  "/stock/designs/15896656.jpg": {
+    "w": 1400,
+    "h": 934,
+    "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAQAgCdASoKAAcAA4BaJbACdAEWgbGUidWAAPkkkljCxyFljxtz/HhbSteVM0vjPqw76MCTuu5eqk2bOxl+CE/By55wrBqKQZ7TUR8QAAA="
+  },
+  "/stock/designs/16120208.jpg": {
+    "w": 933,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADQAQCdASoHAAoAA4BaJZgCdAEOaOazDAD+9F5MnmBgHmiDDTj+zg97xD2l/sav1DiWbyJhF9lObye7TTblMZCWJTF0sAAA"
+  },
+  "/stock/designs/1721935.jpg": {
+    "w": 935,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAwAgCdASoHAAoAA4BaJZACdAEegko67EPvAAD+BveqpHZI7RhQuR4FVlXXlJnVxXBuZysfABKseh06q4dI08ngZ/GCSvplePk4vUDAAAA="
+  },
+  "/stock/designs/17274029.jpg": {
+    "w": 1050,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADwAQCdASoHAAoAA4BaJYgCdAEegJfvrAAA4jUwPvgwuiGlkz9FoHI1c1KbyQdZmYR+j/CvGnCeCYbgvOSgMgtwJi+ROACMcAAAAA=="
+  },
+  "/stock/designs/18254932.jpg": {
+    "w": 1050,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoHAAoAA4BaJagCdAEOvHnWXoAA/uaF6DMmjgWFhglYZseFpCfxqPSf5azztpmGeOJ252xTd3XyPBCcsRNgAA=="
+  },
+  "/stock/designs/19976302.jpg": {
+    "w": 933,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAQAgCdASoHAAoAA4BaJbACdEf/gcEuUKTAAP493rn6sB2N8SIfxBwiIqnFRmlWFwEHPneJapZu9hVjZguyUPBt1+t1C3noyfHdXh3skAA="
+  },
+  "/stock/designs/2067436.jpg": {
+    "w": 933,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAADQAQCdASoHAAoAA4BaJZQAAudCa5cjkAD+9o8x/gwQw937N/j/9/gHUaDwTRcKYxh6CUWKgAA="
+  },
+  "/stock/designs/20731156.jpg": {
+    "w": 1400,
+    "h": 934,
+    "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAQAgCdASoKAAcAA4BaJYgCdAD7j6P33CIAAOA2O5j9Gk7XSlbxYicEi+TmCOA6wFIS9RpEm/QJ7DFKZBu6J6rk3iFTIJJGYbyXmAAA"
+  },
+  "/stock/designs/20818088.jpg": {
+    "w": 931,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAAAQAgCdASoHAAoAA4BaJQBOgCPw5iQA7ZgAAP614/9RXRTe1MwA0N+sF2qM7IRIA0soAA=="
+  },
+  "/stock/designs/2147834.jpg": {
+    "w": 1400,
+    "h": 934,
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAQCdASoKAAcAA4BaJaACdAEOJWN8AAD+wlNMon5u2jVdEIAFFwYutB3rKYbQuc8xxKi+BwjKv6ueXE9rFEOgnXUpQ2zVMTgAAA=="
+  },
+  "/stock/designs/28259729.jpg": {
+    "w": 885,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAACQAQCdASoGAAoAA4BaJaQAAqq9bTAAzjIZbuopFzhDNjZ+XYNF4f9qFpoSwBF6vLPgAAAA"
+  },
+  "/stock/designs/28297430.jpg": {
+    "w": 1400,
+    "h": 934,
+    "blur": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADwAQCdASoKAAcAA4BaJYwCdADchu98hcAA/Ni5BnpRq7R7jQbn36H3NmdS18JqzwUeq87o05M25QpNbY5agAAA"
+  },
+  "/stock/designs/29538434.jpg": {
+    "w": 1120,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADwAQCdASoIAAoAA4BaJbACdAEfbjLJdqgA/jOd/6ss4ehBjCe8woRWa6R4NvgQNXtNbZRPf9kRz11Zed7eKQAA"
+  },
+  "/stock/designs/29771913.jpg": {
+    "w": 933,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADQAQCdASoHAAoAA4BaJZACdAEWTxZkIAD+AEpT57R8jkZq5fUyDzYv9uUvCjn/6Z5Eb7esFovnXcRidl6KYDDqZVX9VnhIP0aYZ+AyM4HQAA=="
+  },
+  "/stock/designs/30233124.jpg": {
+    "w": 1400,
+    "h": 934,
+    "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADQAQCdASoKAAcAA4BaJYgCdAD0J8pb5AD+Tv9eyA9ffxRwDlKRA876t3eno+BjPmPAtoGCzhZW6gUWSWuFyhC3IAA="
+  },
+  "/stock/designs/30233153.jpg": {
+    "w": 1400,
+    "h": 934,
+    "blur": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADQAQCdASoKAAcAA4BaJZACdADZjgt3wAD+6lbKiL0yrbdfL9rd4fes7miYg3L2KefqHx7koOEVyKp+FixVxV966OOzgAAA"
+  },
+  "/stock/designs/30739090.jpg": {
+    "w": 933,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADwAQCdASoHAAoAA4BaJYwCdAEajlKyfPAA/trXspewipj26vD1OiCXEZQiNhtm+GkRspLzhRpNC7rngq9zJwdCOs9FXYARiVgQq1IBMlgAAA=="
+  },
+  "/stock/designs/30739091.jpg": {
+    "w": 933,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAQAgCdASoHAAoAA4BaJZQCdAEWUF8dmGbgAP7dqUk1Cn4riq/HZ3EM+6OfXjXSOhRNgR3ZZE1ELZHh86wAZ7Tj285+4yutKgAAAA=="
+  },
+  "/stock/designs/30873820.jpg": {
+    "w": 788,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAAAwAgCdASoGAAoAA4BaJYwCdH8AGBxFAjveAADMolJyFqA2br5a7FxpvBePBy/8n2o7e4qrpxuW58OzHF4bqWmDgAA="
+  },
+  "/stock/designs/30877408.jpg": {
+    "w": 933,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAABQAgCdASoHAAoAA4BaJbACdLoAArnNp3p2ZoAA9A15U+q+2x+xpwT/5/1/6EeaIeMS3Znc+vo8oXuAfLvLbpt/7l0WRu9hHXeL1jv4o5WZlu+KNO7BGAAA"
+  },
+  "/stock/designs/32397279.jpg": {
+    "w": 933,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADwAQCdASoHAAoAA4BaJZQCdAD0shGA74AA+TQPHAMDuvGJYH4sMjDnoOgFAHn+wmKnvb2F/nEWgAAA"
+  },
+  "/stock/designs/33038515.jpg": {
+    "w": 933,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADwAQCdASoHAAoAA4BaJZACdAD0ucugJAAA+FekdR2MK3UKbF+NEcCrbLBIORtwV0u4uABsRjvg0RfnvBl7nMAA"
+  },
+  "/stock/designs/34596959.jpg": {
+    "w": 933,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAADQAQCdASoHAAoAA4BaJZwAAp1zk6Y6AAD+61xxfGpJjrNppjDyrffBHK6ZyRHwrAAAAA=="
+  },
+  "/stock/designs/35556947.jpg": {
+    "w": 933,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADQAQCdASoHAAoAA4BaJYgCdAD0TFPmAADOAkVZfZOG/OfloFfkZtEyFB0ZhTt8Yg3bYYTBORN9XXAA"
+  },
+  "/stock/designs/35933950.jpg": {
+    "w": 1050,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADwAQCdASoHAAoAA4BaJYwCdADds/K7eoAA/rOsmueLfqoIvr2zOQpjfqI1DD7b607Gu1GxCTI8IAAA"
+  },
+  "/stock/designs/36466310.jpg": {
+    "w": 933,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAACwAQCdASoHAAoAA4BaJQBOgB5t5Y0AAP7tICY9jaPoSvGdYzdFhKT0qDrDVRrpUyxJ7qfmCQ6zWbVWQDtV74BT0ACUAAn4yAA="
+  },
+  "/stock/designs/38897451.jpg": {
+    "w": 1400,
+    "h": 934,
+    "blur": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADQAQCdASoKAAcAA4BaJZwAAloZjh8MAAD+Tsh+vPJ9BQRG0WIFfNErdrvyk7NEvKdAGwZNy7q2AAAA"
+  },
+  "/stock/designs/3913295.jpg": {
+    "w": 1400,
+    "h": 934,
+    "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADQAQCdASoKAAcAA4BaJZgCdAEOjizbAAD+lEz2bBvr9g2lPXrf5KWn+2pluR/uAsGG0OSyHcexMPOrFRdGBngdiEUBiR5oG6TcFk6gZCHUAA=="
+  },
+  "/stock/designs/39917133.jpg": {
+    "w": 933,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADwAQCdASoHAAoAA4BaJQBOgCLKHOCKqQAA/kkq6Hii0PgtLZGW3rUKgYVkiGYLsgGMFHvUdiIC2AAA"
+  },
+  "/stock/designs/40154609.jpg": {
+    "w": 1049,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADwAQCdASoHAAoAA4BaJaACdADzf41R6gAA/olBPjV3Srm02U3QdQEguaev5bYbO02yq2BUgHqZX2QLvZRdPH1VgUQWC3r8SbdV2rGoQnSAAAAA"
+  },
+  "/stock/designs/40437662.jpg": {
+    "w": 933,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADwAQCdASoHAAoAA4BaJYgCdAD0S/ypsYgA/mgrJu9IC/aDT1rmcE0FhX88ZgsQ0Gav9bJOLbH1mxYsRW7b9UblQEyXH6HChfbgAA=="
+  },
+  "/stock/designs/4110001.jpg": {
+    "w": 933,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAACQAQCdASoHAAoAA4BaJZQAApliiFgA/vI4lLg6g3/wKC8sM0Y3F9cKSNiTbomAx4iwv8ENAAA="
+  },
+  "/stock/designs/4110005.jpg": {
+    "w": 933,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRjoAAABXRUJQVlA4IC4AAADQAQCdASoHAAoAA4BaJZwAAueLIqT0gAD+9N5LiX4pUfAgqEMRk6M9pEHC+QgA"
+  },
+  "/stock/designs/4110012.jpg": {
+    "w": 933,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRjoAAABXRUJQVlA4IC4AAADwAQCdASoHAAoAA4BaJZwAAsaY9WbxGgAA/u/XlJAsQyoOM1dNZiKgghXU54AA"
+  },
+  "/stock/designs/6133303.jpg": {
+    "w": 933,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoHAAoAA4BaJZQCdAD0RyBh6gAA/vG7lCnCeI9PX10U3D5tf7bzkNiy/FQdKf2wxM2UvN0IG0DnubjqHIAAAA=="
+  },
+  "/stock/designs/6133310.jpg": {
+    "w": 939,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAAAQAgCdASoHAAoAA4BaJYwC7AEO6TLsLKYAAP70X+QJzxzB4tPUEBz2PYM+ifpOQkYw7lo70ohDi8T2ajdLgAAA"
+  },
+  "/stock/designs/7552737.jpg": {
+    "w": 933,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAACwAQCdASoHAAoAA4BaJZwAAppXJrUIAP7uKBGzWhj3ObxExsVBvxDSSukzPxtbVkQAAA=="
+  },
+  "/stock/designs/8478058.jpg": {
+    "w": 933,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAADQAQCdASoHAAoAA4BaJQBOgB5wcf14AAD42NE91+ZddOem8+U7kJc1qaBQFcpfWqN+8YEAAAA="
+  },
+  "/stock/designs/853005.jpg": {
+    "w": 1050,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADQAQCdASoHAAoAA4BaJYgCdAD0QvgALAD+yoEoMORmlN9Ppm8OpM6RY3v2BEiByI25cPlMRhvn4dio1qxnH9tDSo+R9D+XAAA="
+  },
+  "/stock/designs/9009965.jpg": {
+    "w": 1124,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAADwAQCdASoIAAoAA4BaJZACdAEWTcyMxOgA/ZSxjCltTF3zcLDBFY7kpf/oOYXOQVxCwOXaJhSKBcNI4AA="
+  },
+  "/stock/designs/9410229.jpg": {
+    "w": 933,
+    "h": 1400,
+    "blur": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAAAQAgCdASoHAAoAA4BaJbACdAD0fnSTk7QAAPzgER+KxNYyjTiBL2KrXnipb2FWVfJlQhz+q3iUXvfphqycJPAA"
+  },
+  "/stock/designs/998238.jpg": {
+    "w": 1400,
+    "h": 935,
+    "blur": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADQAQCdASoKAAcAA4BaJQBOgB8xQRc8AAD2uoorgdaicguw05SZmdz01/ZUoIMAUw/TqHB5dY4Rho1gy22CAAAA"
+  },
   "/stock/fruit-cake.jpg": {
     "w": 1125,
     "h": 2000,
     "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAQAgCdASoGAAoAA4BaJYgCdAEWYQakw24AAPv3ONDXKe16GIb4UH5LqMbuIJ+5FRxqYg3BaJ2gfH0x7fvXIlMqGz32BLbk3dHAAA=="
   },
+  "/stock/mango.jpg": {
+    "w": 1333,
+    "h": 2000,
+    "blur": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADwAQCdASoHAAoAA4BaJZACdAEOaKTVpuAA/uU6krLMzXCaEsVnK1zdA4TzXCplnavvptBODFQxzuXCZE21AAAA"
+  },
   "/stock/pastries.jpg": {
     "w": 2000,
     "h": 2000,
     "blur": "data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAADQAQCdASoKAAoAA4BaJZwAAlxVGChcIAD+7CT7o+gJA6h3W6QtDRlW6YeQAA=="
+  },
+  "/stock/pineapple.jpg": {
+    "w": 1333,
+    "h": 2000,
+    "blur": "data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAADQAQCdASoHAAoAA4BaJZwAAueLBe/UgAD++FGQn5ujVz/DE93ghm5kpAA="
   },
   "/stock/premium-cakes.jpg": {
     "w": 1333,
@@ -818,6 +1105,11 @@
     "w": 1333,
     "h": 2000,
     "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADwAQCdASoHAAoAA4BaJZQC7AEO9Wq1AAAA/vhNV2F6pBu0H4GCxzhpawe9ndKZhjksuRKwklY0S5BgA6MAAA=="
+  },
+  "/stock/strawberry.jpg": {
+    "w": 1333,
+    "h": 2000,
+    "blur": "data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAACwAQCdASoHAAoAA4BaJZwAApp3gBiAAP7tgw4rDzSGvv5R/njuol2LpjRPk8DvhAA="
   },
   "/stock/vanilla.jpg": {
     "w": 1333,

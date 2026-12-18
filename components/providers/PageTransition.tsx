@@ -1,84 +1,37 @@
 "use client";
 
-import { gsap } from "gsap";
-import { usePathname, useRouter } from "next/navigation";
+import { animate, motion, useMotionValue } from "framer-motion";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import JoinedHands from "../ui/JoinedHands";
-
-const COLS = 5;
-
-const NAMES: Record<string, string> = {
-  "/": "Home",
-  "/menu": "Our menu",
-  "/build": "Cake Studio",
-  "/branches": "Our branches",
-  "/achievements": "Achievements",
-};
-
-function nameFor(path: string) {
-  if (NAMES[path]) return NAMES[path];
-  const slug = path.split("/").filter(Boolean).pop() ?? "";
-  return slug
-    .split("-")
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(" ");
-}
 
 /**
- * Page transition: internal link clicks are intercepted, a two-layer
- * column curtain (caramel, then cocoa) rises to cover the page while the
- * joined hands greet you with the destination's name, the route changes
- * underneath, and the curtain lifts away once the new page has rendered.
- * Back/forward, new-tab clicks, same-page links and reduced motion are
- * left to the browser.
+ * Navigation feedback: a thin caramel bar along the top of the window.
+ * When an internal link is clicked it starts filling (slowing as it goes),
+ * and when the new page has rendered it completes and fades out. Nothing
+ * covers the page: the new page simply appears (see app/template.tsx).
+ * New-tab clicks, downloads, external and same-page links are ignored.
  */
 export default function PageTransition() {
-  const router = useRouter();
   const pathname = usePathname();
-  const root = useRef<HTMLDivElement>(null);
-  const busy = useRef(false);
-  const coverDone = useRef(false);
-  const routeDone = useRef(false);
+  const progress = useMotionValue(0);
+  const [visible, setVisible] = useState(false);
+  const loading = useRef(false);
+  const run = useRef<ReturnType<typeof animate> | null>(null);
   const safety = useRef<number>();
-  const [label, setLabel] = useState("");
-  const [joined, setJoined] = useState(false);
-  const [run, setRun] = useState<{ href: string; id: number } | null>(null);
 
-  const reveal = () => {
-    if (!coverDone.current || !routeDone.current) return;
-    coverDone.current = routeDone.current = false;
+  const done = () => {
+    if (!loading.current) return;
+    loading.current = false;
     window.clearTimeout(safety.current);
-    const el = root.current!;
-    const q = gsap.utils.selector(el);
-    gsap
-      .timeline({
-        delay: 0.15,
-        onComplete: () => {
-          gsap.set(el, { visibility: "hidden" });
-          busy.current = false;
-          setJoined(false);
-        },
-      })
-      .to(q("[data-pt-content]"), {
-        autoAlpha: 0,
-        y: -24,
-        duration: 0.35,
-        ease: "power2.in",
-      })
-      .set(q("[data-pt-col]"), { transformOrigin: "50% 0%" })
-      .to(
-        q("[data-pt-main]"),
-        { scaleY: 0, duration: 0.7, ease: "power4.inOut", stagger: 0.05 },
-        0.2,
-      )
-      .to(
-        q("[data-pt-accent]"),
-        { scaleY: 0, duration: 0.7, ease: "power4.inOut", stagger: 0.05 },
-        0.32,
-      );
+    run.current?.stop();
+    run.current = animate(progress, 1, {
+      duration: 0.25,
+      ease: "easeOut",
+      onComplete: () => setVisible(false),
+    });
   };
 
-  // Intercept internal link clicks.
+  // Start the bar on internal link clicks (Next's <Link> still navigates).
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (
@@ -98,126 +51,39 @@ export default function PageTransition() {
       const url = new URL(a.href, window.location.href);
       if (url.origin !== window.location.origin) return;
       if (url.pathname === window.location.pathname) return;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      e.preventDefault();
-      if (busy.current) return;
-      busy.current = true;
-      const href = url.pathname + url.search + url.hash;
-      router.prefetch(href);
-      setLabel(nameFor(url.pathname));
-      setRun({ href, id: Date.now() });
+
+      loading.current = true;
+      run.current?.stop();
+      progress.set(0);
+      setVisible(true);
+      run.current = animate(progress, 0.85, { duration: 2.5, ease: "easeOut" });
+      // Never leave the bar stuck if a navigation stalls.
+      window.clearTimeout(safety.current);
+      safety.current = window.setTimeout(done, 8000);
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
-  }, [router]);
-
-  // Cover, then navigate.
-  useEffect(() => {
-    if (!run) return;
-    const el = root.current!;
-    const q = gsap.utils.selector(el);
-    coverDone.current = routeDone.current = false;
-    gsap.set(el, { visibility: "visible" });
-    gsap.set(q("[data-pt-col]"), { transformOrigin: "50% 100%", scaleY: 0 });
-    gsap.set(q("[data-pt-content]"), { autoAlpha: 0, y: 24 });
-    gsap.set(q("[data-pt-char]"), { yPercent: 110 });
-    const tl = gsap
-      .timeline()
-      .to(q("[data-pt-accent]"), {
-        scaleY: 1,
-        duration: 0.6,
-        ease: "power4.inOut",
-        stagger: 0.05,
-      })
-      .to(
-        q("[data-pt-main]"),
-        { scaleY: 1, duration: 0.6, ease: "power4.inOut", stagger: 0.05 },
-        0.12,
-      )
-      .call(() => router.push(run.href), undefined, 0.6)
-      .to(
-        q("[data-pt-content]"),
-        { autoAlpha: 1, y: 0, duration: 0.45, ease: "power3.out" },
-        0.5,
-      )
-      .call(() => setJoined(true), undefined, 0.55)
-      .to(
-        q("[data-pt-char]"),
-        { yPercent: 0, duration: 0.6, ease: "power3.out", stagger: 0.03 },
-        0.55,
-      )
-      .call(
-        () => {
-          coverDone.current = true;
-          reveal();
-        },
-        undefined,
-        1.05,
-      );
-    // Never leave the curtain down if navigation stalls.
-    safety.current = window.setTimeout(() => {
-      routeDone.current = true;
-      coverDone.current = true;
-      reveal();
-    }, 6000);
-    return () => {
-      tl.kill();
-    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [run]);
+  }, [progress]);
 
-  // The new route rendered: lift the curtain (after the cover finishes).
+  // The new route rendered: finish the bar.
   useEffect(() => {
-    if (!busy.current) return;
-    const id = requestAnimationFrame(() => {
-      routeDone.current = true;
-      reveal();
-    });
-    return () => cancelAnimationFrame(id);
+    done();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
   return (
-    <div
-      ref={root}
+    <motion.div
       aria-hidden
-      className="pointer-events-none fixed inset-0 z-[105]"
-      style={{ visibility: "hidden" }}
+      className="pointer-events-none fixed inset-x-0 top-0 z-[150] h-0.5"
+      initial={false}
+      animate={{ opacity: visible ? 1 : 0 }}
+      transition={{ duration: visible ? 0.1 : 0.35 }}
     >
-      <div className="absolute inset-0 flex">
-        {Array.from({ length: COLS }, (_, i) => (
-          <div
-            key={i}
-            data-pt-col
-            data-pt-accent
-            className="h-full flex-1 scale-y-0 bg-caramel-400"
-          />
-        ))}
-      </div>
-      <div className="absolute inset-0 flex">
-        {Array.from({ length: COLS }, (_, i) => (
-          <div
-            key={i}
-            data-pt-col
-            data-pt-main
-            className="-mx-px h-full flex-1 scale-y-0 bg-cocoa-950"
-          />
-        ))}
-      </div>
-      <div
-        data-pt-content
-        className="invisible absolute inset-0 flex flex-col items-center justify-center gap-5 text-center"
-      >
-        <JoinedHands joined={joined} className="size-20 sm:size-24" />
-        <p className="eyebrow !text-cream-50/50">Namsewal · welcome to</p>
-        <p className="overflow-hidden pb-[0.12em] font-display text-5xl italic text-cream-50 sm:text-7xl">
-          {Array.from(label).map((ch, i) => (
-            <span key={i} data-pt-char className="inline-block">
-              {ch === " " ? "\u00A0" : ch}
-            </span>
-          ))}
-        </p>
-      </div>
-    </div>
+      <motion.div
+        className="h-full origin-left bg-caramel-400 shadow-[0_0_10px_rgba(212,163,115,0.7)]"
+        style={{ scaleX: progress }}
+      />
+    </motion.div>
   );
 }

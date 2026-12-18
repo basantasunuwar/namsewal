@@ -11,8 +11,8 @@ import {
   IconSparkles,
 } from "@tabler/icons-react";
 import { useAchievements } from "@/lib/store/achievements";
-import { burst, sfx } from "@/lib/fx";
 import { Magnetic, RevealText } from "../ui/motion";
+import WishCake from "./WishCake";
 
 const OCCASIONS = [
   {
@@ -57,22 +57,22 @@ export default function ChapterCelebrate() {
       <motion.div
         className="absolute inset-x-0 top-1/2 h-px"
         viewport={{ once: true }}
-        onViewportEnter={() => {
-          burst({ x: 0.5, y: 0.4 }, 1.2);
-          sfx("fanfare");
-          unlock("master-mixer");
-        }}
+        onViewportEnter={() => unlock("master-mixer")}
       />
       <div className="container-x">
-        <div className="mx-auto max-w-3xl text-center">
-          <p className="eyebrow !text-cocoa-600">Chapter 05 · Celebrate</p>
-          <RevealText
-            text="Made for the moments that matter."
-            className="mt-4 font-display text-fluid-xl"
-          />
-          <p id="ch5-title" className="mt-6 text-lg text-cocoa-800/80">
-            Whatever you&apos;re celebrating, we&apos;ll bake the centrepiece.
-          </p>
+        <div className="grid items-center gap-12 lg:grid-cols-2">
+          <div className="text-center lg:text-left">
+            <p className="eyebrow !text-cocoa-600">Chapter 05 · Celebrate</p>
+            <RevealText
+              text="Made for the moments that matter."
+              className="mt-4 font-display text-fluid-xl"
+            />
+            <p id="ch5-title" className="mt-6 text-lg text-cocoa-800/80">
+              Whatever you&apos;re celebrating, we&apos;ll bake the centrepiece.
+              Go on, the candles are lit for you.
+            </p>
+          </div>
+          <WishCake />
         </div>
 
         <ul className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -88,8 +88,21 @@ export default function ChapterCelebrate() {
                 ease: [0.22, 1, 0.36, 1],
               }}
               whileHover={{ y: -6 }}
-              className="group rounded-3xl border border-cocoa-950/10 bg-white/60 p-8 transition-colors hover:border-caramel-400 hover:bg-white"
+              className="group relative overflow-hidden rounded-3xl border border-cocoa-950/10 bg-white/60 p-8 transition-colors hover:border-caramel-400 hover:bg-white"
             >
+              {/* Cake-box ribbon that ties itself on hover */}
+              <span
+                aria-hidden
+                className="absolute inset-y-0 right-10 w-3 origin-top scale-y-0 bg-cherry-500/80 transition-transform duration-500 ease-out group-hover:scale-y-100"
+              />
+              <span
+                aria-hidden
+                className="absolute inset-x-0 top-10 h-3 origin-right scale-x-0 bg-cherry-500/80 transition-transform delay-150 duration-500 ease-out group-hover:scale-x-100"
+              />
+              <span
+                aria-hidden
+                className="absolute right-[1.6rem] top-[1.6rem] size-7 scale-0 rounded-full border-[6px] border-cherry-500 opacity-0 transition-all delay-300 duration-300 group-hover:scale-100 group-hover:opacity-100"
+              />
               <span className="grid size-14 place-items-center rounded-2xl bg-cocoa-950 text-caramel-300 transition-transform duration-500 group-hover:-rotate-12 group-hover:scale-110">
                 <Icon size={26} stroke={1.5} />
               </span>

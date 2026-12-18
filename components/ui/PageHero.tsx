@@ -17,6 +17,7 @@ export default function PageHero({
   intro,
   image,
   credit,
+  compact,
   children,
 }: {
   eyebrow: string;
@@ -25,6 +26,8 @@ export default function PageHero({
   image?: Img;
   /** Photographer credit for licensed cover photos. */
   credit?: { name: string; url: string };
+  /** Shorter header for pages whose content should start high up. */
+  compact?: boolean;
   children?: React.ReactNode;
 }) {
   const ref = useRef<HTMLElement>(null);
@@ -43,7 +46,9 @@ export default function PageHero({
       className={
         image
           ? "relative flex min-h-[88svh] items-end overflow-hidden pb-16 pt-32"
-          : "relative overflow-hidden pb-16 pt-36 sm:pt-44"
+          : compact
+            ? "relative overflow-hidden pb-8 pt-32 sm:pt-36"
+            : "relative overflow-hidden pb-16 pt-36 sm:pt-44"
       }
     >
       {image && image.w >= SHARP ? (

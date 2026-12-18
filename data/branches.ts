@@ -2,7 +2,24 @@
 // (see docs/REDESIGN_PROMPT.md §13). Leave a field undefined rather than
 // guessing: the UI hides anything that is missing.
 
-export type BranchId = "itahari" | "kathmandu";
+/**
+ * Every branch, in display order. To open a new branch:
+ *   1. add its id here (lower-case, no spaces, e.g. "pokhara"),
+ *   2. add its details to `branches` below,
+ *   3. add its prices to data/prices.ts (a missing price shows
+ *      "Ask our … branch", so the site works before prices are known).
+ * Everything else (price switch, menu, Cake Studio, order links, footer)
+ * picks it up automatically.
+ */
+export const BRANCH_IDS = ["itahari", "kathmandu"] as const;
+
+export type BranchId = (typeof BRANCH_IDS)[number];
+
+/** Branch shown first, and whose prices show before the visitor picks one. */
+export const DEFAULT_BRANCH: BranchId = BRANCH_IDS[0];
+
+export const isBranchId = (v: unknown): v is BranchId =>
+  (BRANCH_IDS as readonly unknown[]).includes(v);
 
 export type Hours = { open: string; close: string }; // 24h "HH:MM", Nepal time
 
@@ -20,6 +37,10 @@ export type Branch = {
   /** Same hours every day. Undefined = not yet confirmed. */
   hours?: Hours;
   delivery: boolean;
+  /** Limits on delivery, e.g. "Cakes only". */
+  deliveryNote?: string;
+  /** The branch's printed menu (image in public/), shown and downloadable. */
+  menuImage?: string;
   mapEmbedUrl?: string;
   /** Link that opens the place in Google Maps. */
   mapUrl?: string;
@@ -46,6 +67,8 @@ export const branches: Branch[] = [
     phones: ["+977 985-2060354", "+977 981-4306104"],
     // TODO(owner): confirm 981-4306104 is the WhatsApp number.
     whatsapp: "9779814306104",
+    // The bakery's own printed Itahari menu (Itahari-5, Sunsari).
+    menuImage: "/assets/menu.jpg",
     email: EMAIL,
     hours: DAILY,
     delivery: true,
@@ -61,12 +84,15 @@ export const branches: Branch[] = [
     id: "kathmandu",
     name: "Namsewal Bakery, Kathmandu",
     city: "Kathmandu",
-    // TODO(owner): street address (location below is from the owner's Google Maps pin).
+    // From the owner's printed Kathmandu menu (2026-12-18).
+    address: "Kathmandu-32, Sunrise Park, Kathmandu, Nepal",
     phones: ["+977 970-0004061", "+977 981-4306104"],
     whatsapp: "9779814306104",
     email: EMAIL,
     hours: DAILY,
     delivery: true,
+    deliveryNote: "Cakes only",
+    menuImage: "/assets/namsewal_ktm_menu.JPG",
     mapEmbedUrl:
       "https://maps.google.com/maps?q=27.6941149,85.3668444&z=16&output=embed",
     mapUrl: "https://maps.app.goo.gl/bHecpcyA9JkTR8Ls9",
@@ -82,6 +108,24 @@ export const telHref = (phone: string) => `tel:${phone.replace(/[^+\d]/g, "")}`;
 
 export const getBranch = (id: BranchId) =>
   branches.find((b) => b.id === id) ?? branches[0];
+
+const COUNT = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven"];
+
+/** "Two branches", "Three branches"… */
+export const branchCountLabel = () =>
+  `${COUNT[branches.length] ?? branches.length} branch${branches.length === 1 ? "" : "es"}`;
+
+/** "both branches" for two, "all 3 branches" for more. */
+export const everyBranch = () =>
+  branches.length === 2 ? "both branches" : `all ${branches.length} branches`;
+
+/** "Itahari & Kathmandu", "Itahari, Kathmandu & Pokhara"… */
+export const branchCities = (list: BranchId[] = [...BRANCH_IDS]) => {
+  const names = list.map((id) => getBranch(id).city);
+  return names.length < 2
+    ? (names[0] ?? "")
+    : `${names.slice(0, -1).join(", ")} & ${names[names.length - 1]}`;
+};
 
 export const SOCIAL = {
   facebook: "https://www.facebook.com/namsewalbakery",

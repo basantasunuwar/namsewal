@@ -10,6 +10,8 @@ import { useAchievements } from "@/lib/store/achievements";
 import { isMidnightNepal } from "@/lib/time";
 import Cursor from "./Cursor";
 import LiveText from "./LiveText";
+import OrderList from "../product/OrderList";
+import MusicPlayer from "./MusicPlayer";
 import PageTransition from "./PageTransition";
 import AchievementToasts from "./AchievementToasts";
 
@@ -80,6 +82,8 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       <MotionConfig reducedMotion="user">{children}</MotionConfig>
       <Cursor />
       <PageTransition />
+      <MusicPlayer />
+      <OrderList />
       <LiveText />
       <AchievementToasts />
       <div

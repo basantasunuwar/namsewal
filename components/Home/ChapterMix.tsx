@@ -4,6 +4,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { WhiskArt, WheatArt } from "../illustrations";
 import { CountUp, RevealText } from "../ui/motion";
+import { branchCities, branches } from "@/data/branches";
 
 export default function ChapterMix({
   categories,
@@ -26,7 +27,11 @@ export default function ChapterMix({
   const stats = [
     { n: categories, suffix: "", label: "Cake categories" },
     { n: designs, suffix: "+", label: "Designs to choose from" },
-    { n: 2, suffix: "", label: "Branches: Itahari & Kathmandu" },
+    {
+      n: branches.length,
+      suffix: "",
+      label: `Branches: ${branchCities()}`,
+    },
     { n: from, prefix: "NRS ", suffix: "", label: "Treats starting from" },
   ];
 

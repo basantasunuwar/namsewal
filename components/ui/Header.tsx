@@ -23,6 +23,7 @@ import { useUI } from "@/lib/store/ui";
 import { useMounted } from "@/lib/hooks";
 import { useScrollLock } from "../providers/Providers";
 import { cn } from "@/lib/utils";
+import { branches } from "@/data/branches";
 
 export const links = [
   { href: "/", name: "Home" },
@@ -77,7 +78,7 @@ export default function Header() {
             aria-label="Namsewal Bakery home"
           >
             <Image
-              src="/assets/logo.jpg"
+              src="/brand/logo.jpg"
               alt=""
               width={96}
               height={96}
@@ -197,7 +198,7 @@ export default function Header() {
               )}
             </ul>
             <p className="mt-12 text-sm text-cream-50/50">
-              Itahari · Kathmandu
+              {branches.map((b) => b.city).join(" · ")}
             </p>
           </motion.div>
         )}

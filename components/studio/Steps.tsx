@@ -2,7 +2,8 @@
 
 import { motion } from "framer-motion";
 import { IconCheck, IconPlus, IconX } from "@tabler/icons-react";
-import { branches } from "@/data/branches";
+import { branches, getBranch } from "@/data/branches";
+import { lowest } from "@/data/prices";
 import {
   FILLINGS,
   FROSTINGS,
@@ -178,7 +179,7 @@ export function ShapeStep({ c, update }: StepProps) {
 export function SizeStep({ c, update }: StepProps) {
   const minW = TIERS.find((t) => t.id === c.tiers)?.minWeight ?? 1;
   const sponge = SPONGES.find((s) => s.id === c.sponge) ?? SPONGES[0];
-  const perLb = sponge.prices[c.branch] ?? sponge.prices.itahari;
+  const perLb = sponge.prices[c.branch] ?? lowest(sponge.prices) ?? 0;
   return (
     <div role="radiogroup" aria-label="Size" className="grid grid-cols-2 gap-3">
       {WEIGHTS.map((w) => (
@@ -231,14 +232,13 @@ export function SpongeStep({ c, update }: StepProps) {
           />
           <span className="block font-semibold">{s.label}</span>
           <span className="block text-sm text-caramel-300">
-            {npr(s.prices[c.branch] ?? s.prices.itahari)} / lb
+            {npr(s.prices[c.branch] ?? lowest(s.prices) ?? 0)} / lb
           </span>
         </Choice>
       ))}
       <p className="col-span-2 text-xs text-cream-50/50">
-        {c.branch === "kathmandu" ? "Kathmandu" : "Itahari"} prices (you pick
-        the branch in the last step). We&apos;ve opened up the cake so you can
-        see inside.
+        {getBranch(c.branch).city} prices (you pick the branch in the last
+        step). We&apos;ve opened up the cake so you can see inside.
       </p>
     </div>
   );

@@ -168,6 +168,11 @@ function CategoryCard({ c, i }: { c: CategoryCardData; i: number }) {
       data-card
       className="group/card relative block w-[80vw] shrink-0 snap-center outline-none sm:w-[46vw] md:w-[34vw] lg:w-[26vw]"
       aria-label={`${c.name}: ${c.count} designs`}
+      onPointerMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+      }}
     >
       {/* accent glow behind the card */}
       <span
@@ -194,6 +199,15 @@ function CategoryCard({ c, i }: { c: CategoryCardData; i: number }) {
                 />
               </div>
               <div className="absolute inset-0 bg-gradient-to-t from-cocoa-950 via-cocoa-950/20 to-transparent transition-opacity duration-500 group-hover/card:opacity-90" />
+              {/* soft light that follows the pointer */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover/card:opacity-100"
+                style={{
+                  background:
+                    "radial-gradient(320px circle at var(--mx, 50%) var(--my, 30%), rgba(255,236,214,0.16), transparent 60%)",
+                }}
+              />
               {/* light sweep */}
               <span
                 aria-hidden
@@ -270,11 +284,6 @@ function Strip({ categories }: { categories: CategoryCardData[] }) {
         "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
         () => {
           const cards = gsap.utils.toArray<HTMLElement>("[data-scale]");
-          const lean = gsap.quickTo(cards, "skewX", {
-            duration: 0.6,
-            ease: "power3",
-          });
-          const settle = gsap.delayedCall(0.12, () => lean(0)).pause();
           const distance = () =>
             track.current!.scrollWidth - window.innerWidth + 48;
           const tween = gsap.to(track.current, {
@@ -285,13 +294,9 @@ function Strip({ categories }: { categories: CategoryCardData[] }) {
               start: "top top",
               end: () => `+=${distance()}`,
               pin: true,
-              scrub: 1,
+              scrub: 0.8,
               invalidateOnRefresh: true,
-              onUpdate: (self) => {
-                setProgress(self.progress);
-                lean(gsap.utils.clamp(-5, 5, self.getVelocity() / -350));
-                settle.restart(true);
-              },
+              onUpdate: (self) => setProgress(self.progress),
             },
           });
           gsap.utils.toArray<HTMLElement>("[data-par]").forEach((el) => {
@@ -311,9 +316,50 @@ function Strip({ categories }: { categories: CategoryCardData[] }) {
               },
             );
           });
-          return () => gsap.set(cards, { skewX: 0 });
+          // Focus: the card crossing the middle of the screen is full size and
+          // bright; cards further out ease back a little.
+          cards.forEach((el) => {
+            gsap
+              .timeline({
+                scrollTrigger: {
+                  trigger: el,
+                  containerAnimation: tween,
+                  start: "left right",
+                  end: "right left",
+                  scrub: true,
+                },
+              })
+              .fromTo(
+                el,
+                { scale: 0.9, opacity: 0.55, rotateY: -8 },
+                { scale: 1, opacity: 1, rotateY: 0, ease: "power1.out" },
+              )
+              .to(el, {
+                scale: 0.9,
+                opacity: 0.55,
+                rotateY: 8,
+                ease: "power1.in",
+              });
+          });
+          return () => gsap.set(cards, { clearProps: "all" });
         },
       );
+      // Entrance (all sizes): cards rise in one after another.
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from("[data-card]", {
+          y: 70,
+          opacity: 0,
+          duration: 1,
+          ease: "power3.out",
+          stagger: 0.08,
+          clearProps: "transform,opacity",
+          scrollTrigger: {
+            trigger: root.current,
+            start: "top 75%",
+            once: true,
+          },
+        });
+      });
       return () => mm.revert();
     },
     { scope: root },
@@ -384,7 +430,7 @@ function Strip({ categories }: { categories: CategoryCardData[] }) {
       </div>
       <div
         ref={track}
-        className="no-scrollbar flex snap-x snap-mandatory gap-6 overflow-x-auto overscroll-x-contain scroll-smooth px-[10vw] py-6 sm:px-8 md:overflow-visible md:py-4 md:pl-[max(3rem,calc((100vw-1400px)/2+3rem))]"
+        className="no-scrollbar flex snap-x snap-mandatory gap-6 overflow-x-auto overscroll-x-contain scroll-smooth px-[10vw] py-6 [perspective:1600px] sm:px-8 md:overflow-visible md:py-4 md:pl-[max(3rem,calc((100vw-1400px)/2+3rem))]"
       >
         {categories.map((c, i) => (
           <CategoryCard key={c.slug} c={c} i={i} />

@@ -8,6 +8,7 @@ import { Price, useBranch } from "./BranchPrice";
 import { TiltCard } from "../ui/motion";
 import type { DialogProduct } from "./ProductDialog";
 import ProductImage from "./ProductImage";
+import { SelectButton } from "./OrderList";
 
 export default function ProductCard({
   p,
@@ -22,7 +23,10 @@ export default function ProductCard({
   const branch = useBranch();
   const fee = CUSTOMIZATION_FEE[branch];
   return (
-    <div className="group/pc h-full transition-transform duration-500 ease-out-expo hover:-translate-y-1.5 active:scale-[0.98]">
+    <div className="group/pc relative h-full transition-transform duration-500 ease-out-expo hover:-translate-y-1.5 active:scale-[0.98]">
+      <div className="absolute right-3 top-3 z-10">
+        <SelectButton p={p} />
+      </div>
       <TiltCard max={6} className="h-full rounded-3xl">
         <button
           type="button"
@@ -48,6 +52,11 @@ export default function ProductCard({
                 sizes="(min-width:1280px) 22vw, (min-width:1024px) 30vw, 48vw"
               />
             </div>
+            {p.credit && (
+              <span className="absolute left-2 top-2 rounded-full bg-cocoa-950/70 px-2 py-0.5 text-[10px] text-cream-50/75 backdrop-blur">
+                Photo for illustration
+              </span>
+            )}
             <span className="absolute inset-0 bg-gradient-to-t from-cocoa-950/60 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover/pc:opacity-100" />
             <span
               aria-hidden
@@ -70,10 +79,13 @@ export default function ProductCard({
                 <p className="text-xs sm:text-sm">
                   <Price
                     prices={p.prices}
+                    onlyAt={p.onlyAt}
                     className="font-semibold text-caramel-300"
                     missingClassName="text-cream-50/60"
                   />{" "}
-                  <span className="text-cream-50/50">{unit}</span>
+                  {p.prices[branch] !== undefined && (
+                    <span className="text-cream-50/50">{unit}</span>
+                  )}
                 </p>
                 {p.customizable && fee !== undefined && (
                   <p className="hidden text-xs text-cream-50/40 sm:block">

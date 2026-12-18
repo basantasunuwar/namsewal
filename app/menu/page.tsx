@@ -1,41 +1,52 @@
 import type { Metadata } from "next";
-import { IconDownload } from "@tabler/icons-react";
-import MenuExplorer from "@/components/product/MenuExplorer";
+import MenuTabs from "@/components/product/MenuTabs";
+import PrintedMenu from "@/components/product/PrintedMenu";
+import { branches } from "@/data/branches";
 import PageHero from "@/components/ui/PageHero";
-import { allProducts, catalog } from "@/data/catalog";
+import { allProducts, catalog, extraProducts, menuBoard } from "@/data/catalog";
 
 export const metadata: Metadata = {
   title: "Menu",
   description:
-    "Browse every Namsewal Bakery cake, cupcake and pastry with prices: Black Forest, chocolate, red velvet, fruit, doll and premium designer cakes.",
+    "The full Namsewal Bakery menu with prices for every branch: Black Forest, chocolate, red velvet, fruit, doll and designer cakes, cupcakes, pastries, bakery items, snacks and drinks.",
 };
 
 export default function MenuPage() {
   const sponge = Object.fromEntries(catalog.map((c) => [c.slug, c.sponge]));
-  const products = allProducts.map((p) => ({
-    ...p,
-    sponge: sponge[p.categorySlug],
-  }));
+  const extras = extraProducts();
+  const products = [
+    ...allProducts.map((p) => ({ ...p, sponge: sponge[p.categorySlug] })),
+    ...extras,
+  ];
+  const categories = [
+    ...catalog.map((c) => ({ slug: c.slug, name: c.name })),
+    ...extras.map((p) => ({ slug: p.categorySlug, name: p.categoryName })),
+  ];
 
   return (
     <>
       <PageHero
+        compact
         eyebrow="The full menu"
-        title="Everything fresh out of our oven."
-        intro={`${products.length} designs across ${catalog.length} collections. Tap any cake for details, or customise it in the Cake Studio.`}
+        title="Our menu"
+        intro="Prices for each branch at a glance. Open a section to see everything in it, or switch to photos of our cake designs."
       >
         <div className="flex flex-wrap gap-3">
-          <a href="/assets/menu.jpg" download className="btn-ghost">
-            <IconDownload size={18} /> Printable menu
-          </a>
-          <a href="/assets/menu_2.jpg" download className="btn-ghost">
-            <IconDownload size={18} /> Menu page 2
-          </a>
+          {branches
+            .filter((b) => b.menuImage)
+            .map((b) => (
+              <PrintedMenu
+                key={b.id}
+                src={b.menuImage!}
+                title={`${b.city} menu`}
+              />
+            ))}
         </div>
       </PageHero>
       <div className="container-x pb-32">
-        <MenuExplorer
-          categories={catalog.map((c) => ({ slug: c.slug, name: c.name }))}
+        <MenuTabs
+          sections={menuBoard()}
+          categories={categories}
           products={products}
         />
       </div>

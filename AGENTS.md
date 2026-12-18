@@ -46,16 +46,17 @@ npm run images       # regenerate data/imageMeta.json + docs/image-report.md aft
 ```
 app/
   layout.tsx            fonts (Fraunces display, DM Sans body, local "herofont" script), metadata, Bakery JSON-LD, Providers + Header + <main id="main"> + Footer
-  template.tsx          soft opacity fade of each new page (opacity only: no transforms, they break fixed/pinned children)
+  template.tsx          no animation: the new page appears at once; refreshes ScrollTrigger after each navigation
   page.tsx              → components/Home/HomeWrapper
-  menu/page.tsx         full menu: PageHero + MenuExplorer (search, filters, sort)
+  menu/page.tsx         compact PageHero + MenuTabs: "Price list" (MenuBoard, collapsible sections from menuBoard()) or
+                        "Cake designs" (MenuExplorer: search, filters, sort). `/menu#designs` opens the photos
   [slug]/page.tsx       one page per category (generateStaticParams, dynamicParams=false, generateMetadata)
   build/page.tsx        Cake Studio (wrapped in Suspense for useSearchParams; ?sponge= preset)
   branches/page.tsx     branch cards with map
   achievements/page.tsx trophy cabinet
   favicon.ico (16/32/48), icon.png (32), apple-icon.png (180), manifest.ts: file-convention icons (they override
-                        metadata.icons). Small sizes = cupcake emblem cropped from public/assets/logo.jpg; home-screen sizes
-                        (apple 180, public/favicons/android-chrome-192/512) = the full logo
+                        metadata.icons). Logo (2026-12-18): public/assets/namsewal_log.JPG → public/brand/logo.jpg (512) + logo-1200.jpg;
+                        small icons = its cupcake emblem, home-screen sizes (apple 180, android-chrome-192/512) = the full logo
   sitemap.ts, robots.ts, opengraph-image.tsx (ImageResponse; NOT edge runtime, or static generation breaks)
   /contact              permanently redirects to /branches (next.config.mjs)
 
@@ -63,15 +64,17 @@ components/
   providers/   Providers (Lenis + LenisContext/useLenis/useScrollLock, route-change scroll reset + ScrollTrigger.refresh,
                midnight achievement, MotionConfig reducedMotion="user"), Cursor (whisk follower; add `data-cursor="hide"` to an element
                to swap it for the normal pointer there), AchievementToasts,
-               PageTransition (intercepts internal link clicks: caramel + cocoa column curtain, joined hands + destination
-               name, router.push underneath, lifts when the new route renders; add `data-no-transition` to opt a link out),
+               PageTransition (thin caramel progress bar at the top on internal link clicks; completes when the new
+               route renders. No covering screen: the owner found it an "unnecessary page"; add `data-no-transition` to skip it),
                LiveText (every `.eyebrow` decodes from random glyphs when it enters view; edits text-node values only)
   ui/          Header (hide-on-scroll, nav pill layoutId, sound toggle, trophy count, mobile menu), Footer,
                motion.tsx (RevealText = letter-by-letter mask reveal + letters lift on hover, ScrubText = words light up
                with scroll, Odometer = rolling digits, FadeIn, CountUp, Ticker, TiltCard, Magnetic, Unwrap), Medal (scalloped SVG badge), PageHero
   Home/        HomeWrapper (server; composes sections in order):
-               Preloader → Hero → OurName → Milestones → ChapterIngredients → ChapterMix → ChapterBake → ChapterDecorate
-               → ChapterCelebrate → BranchesSection → GoogleReviews → GalleryWall
+               Preloader (once per session; an inline script + `.skip-preloader` hides it on refresh, and later visits
+               to Home never mount it: hands + wordmark + load hairline, panel lifts away; calls useIntro().finish so
+               the Hero's staggered entrance plays as it lifts, not behind it) → Hero → OurName → Milestones → ChapterIngredients → ChapterMix → ChapterBake → ChapterDecorate
+               → ChapterCelebrate (WishCake: SVG birthday cake, candles light on view, "Make a wish & blow" → smoke + burst; occasion cards tie a cake-box ribbon on hover) → BranchesSection → GoogleReviews → GalleryWall
                FeaturedCarousel (infinite 3D cover-flow driven by one continuous `pos` motion value: follows the finger/mouse,
                momentum snap, autoplay that pauses on hover/touch/off-screen, dots + progress).
                ChapterBake Strip: desktop = GSAP pinned horizontal scroll (velocity lean, image parallax via containerAnimation,
@@ -82,23 +85,34 @@ components/
                review, saved cakes),
                Steps, PipingProgress, exportCard (1080×1350 PNG share card)
   product/     ProductImage, ProductCard, ProductGrid (lightbox), ProductDialog (layoutId morph, swipe/keys, order buttons),
-               MenuExplorer, CategoryVisit (records category visits for achievements)
-  branches/    BranchCard (open badge only when hours exist, map iframe, actions)
+               MenuTabs, MenuBoard, MenuExplorer, CategoryVisit (records category visits for achievements)
+               OrderList (site-wide order basket: "Select" chip on every card + "Add to your order" in the dialog,
+               floating "Your order" button, side panel with lb/qty steppers, branch toggle, estimated total, one
+               WhatsApp/Messenger message for all items via lib/order.ts cartMessage; store lib/store/cart.ts "namsewal-order")
+  branches/    BranchCard: a little shopfront. Striped awning with the branch name, arched shop window (photo with warm
+               pointer-following light + pointer tilt on the window only, never the whole card, because PrintedMenu inside uses
+               position: fixed), "Peek inside / Find us" photo↔map switch (map first on /branches), hanging OPEN/CLOSED
+               sign (only when hours exist; tap rings the bell), live "closes in…/opens at…", details, actions, welcome mat
   reviews/     GoogleReviews (server: lib/reviews → live Google rating + reviews per branch) → ReviewsShowcase (rating cards
                with animated number/stars, combined average chip, two-row review marquee, Google attribution). Without data it
                shows "Review us on Google" cards with EMPTY stars (never imply a rating). Used on home and /branches
-  achievements/TrophyCabinet
+  achievements/TrophyCabinet (bakery display case: CakeMeter = layered cake that rises with progress, cherry at 100%; glass sheen, wooden shelf, "Fresh" tag; locked badges under a glass dome, "Still baking…")
   illustrations/ hand-made SVG ingredients + line art + FlourDust canvas
 
 data/          (single source of truth: edit content here, not in components)
-  prices.ts        THE PRICE LIST (only place prices are set): per collection, Itahari + Kathmandu price, per lb/piece,
-                   per-design overrides, CUSTOMIZATION_FEE per branch. Kathmandu = Itahari +100/lb (+150 from NRS 1,000,
-                   +200 from NRS 1,500), owner rule 2026-12-17. `kathmandu: undefined` shows "Ask our Kathmandu branch"
+  prices.ts        THE PRICE LIST (only place prices are set). Prices are `{ [branchId]: number }`.
+                   PRICE_LIST = photographed collections, sold at every branch (missing branch → "Ask our … branch"),
+                   per-design overrides. MENU_BOARD = items without photos (more cakes, bakery, snacks, beverages), sold ONLY
+                   where priced (others show "Only at Kathmandu"). CUSTOMIZATION_FEE per branch. Helpers: priceOfDesign,
+                   lowest, pricedAt, allPrices, PER_LABEL. Kathmandu collections = Itahari +100/lb (+150 from NRS 1,000,
+                   +200 from NRS 1,500), owner rule 2026-12-17
   categoryData.ts  ORIGINAL menu: categories, descriptions, image paths (its `price` fields are legacy and IGNORED)
   catalog.ts       server-only derived catalogue: products, units, hero image picking, poster filtering, helpers
                    (allProducts, getCategory, featuredProducts, galleryImages, unitLabel); Product/Category carry `prices` per branch
   imageMeta.json   GENERATED by scripts/optimize-images.mjs (width, height, blur placeholder, poster flag). Do not hand-edit
-  branches.ts      branch details (phones[], email, hours, delivery, map/geo) + SOCIAL links + telHref(). Unknown fields are undefined with TODO
+  branches.ts      menuImage (printed menu per branch: Itahari = /assets/menu.jpg, Kathmandu = namsewal_ktm_menu.JPG; shown by components/product/PrintedMenu on /menu, branch cards, footer),
+                   deliveryNote, BRANCH_IDS (the one list of branches; add a branch here + its entry + prices, nothing else), DEFAULT_BRANCH,
+                   branchCities(), branchCountLabel(), everyBranch(), branch details (phones[], email, hours, delivery, map/geo) + SOCIAL links + telHref(). Unknown fields are undefined with TODO
   builder.ts       Cake Studio options: shapes, tiers, weights, sponges (prices from the menu), fillings, frostings,
                    toppings, time slots, MESSAGE_MAX, LEAD_DAYS, STEPS, priceOf(), presets (BLACK_FOREST), surprise()
   achievements.ts  13 achievements (id, title, hint, icon, colour, goal)
@@ -109,7 +123,8 @@ lib/
   store/achievements.ts  persisted "namsewal-achievements"; unlock() auto-unlocks head-baker when all others are done
   store/builder.ts       persisted "namsewal-cake-studio"; config, step, undo/redo history, saved cakes
   store/ui.ts            persisted "namsewal-ui"; sound on/off, branch whose prices are shown
-  fx.ts                  burst (confetti), haptic, sfx (synth), prefersReducedMotion
+  store/intro.ts         not persisted; `done` once the home Preloader lifts (Hero waits for it)
+  fx.ts                  burst (bakery confetti: sprinkle shapes + 🧁🍰🍒🍓🎂🍪 treats), haptic, sfx (synth), prefersReducedMotion
   time.ts                Nepal time (UTC+5:45): nepalNow, isOpenNow, isMidnightNepal, nepalDate, timeGreeting, formatHours, npr
   hooks.ts               useMediaQuery, useReducedMotion, useMounted, useCan3D, useInView
   reviews.ts             server-only Google Places API (New) fetch, cached 1 day; needs GOOGLE_PLACES_API_KEY (see .env.example);
@@ -144,22 +159,30 @@ public/video.mp4             old low-quality behind-the-scenes clip
 5. **3D:** always render through `CakeStage`. It falls back to `Cake2D` when there is no WebGL, on low-power devices, or with reduced motion, and pauses rendering off-screen. Keep R3F-only props in `components/three/**`; that folder disables `react/no-unknown-property` in ESLint. No external HDR/asset downloads: lighting uses drei `Lightformer`s.
 6. **Images:**
    - **Collection covers** (category page headers, home collection cards, "Pairs well with") use licensed Pexels photos from `public/stock/<slug>.jpg`, listed with photographer credits in `data/stock.ts`. The owner approved this. The credit shows in the page-header corner, and the footer says covers come from Pexels.
-   - **Product listings** ("Design NN" cards, dialogs, gallery) use **only the bakery's own photos**, because those are the designs customers order.
+   - **Product listings** ("Design NN" cards, dialogs, gallery): at the owner's request (2026-12-18) these now use licensed Pexels photos
+     (`STOCK_DESIGNS` in `data/stock.ts`, files in `public/stock/designs/`), each card/dialog labelled "Photo for illustration" with credit.
+     Doll Cake has no professional match and keeps the bakery's own photos. The bakery's own photos stay in `public/category/`.
    - Don't use stock photos of shop interiors (they could pass for the bakery's own shop), or images showing prices, logos or other brands.
    - Download from the public CDN (`images.pexels.com/photos/<id>/pexels-photo-<id>.jpeg`), resize to ≤2000px with sharp into `public/stock/`, add an entry with credit to `data/stock.ts`, then run `npm run images`.
    - White Forest and Doll Cake have no suitable stock photo yet, so they use the bakery's own.
+   - Menu-board flavour cakes (`MENU_BOARD` items with a `slug`) get one card each under "Cake designs" (`extraProducts()`),
+     using the `data/stock.ts` cover for that slug (card and dialog say "Photo for illustration" + credit) or the
+     bakery's own photo in `photo`. Items without a photo (e.g. Spider-Man cake) stay in the price list only.
    - Low-res images (<520px) are shown framed on a blurred backdrop, never stretched.
 7. **No fabricated content:** never invent testimonials, reviews, opening hours, street addresses, phone/WhatsApp numbers, delivery charges, founding years or translations. Leave fields `undefined` with `TODO(owner)`.
-8. **Prices** come only from `data/prices.ts` (per branch). Never hard-code a price in a component: use `<Price prices={…} />` and `<BranchToggle />` from `components/product/BranchPrice.tsx`. The visitor's branch is remembered in `useUI().branch` (Itahari until mounted). The Studio total uses the branch picked in its last step and is an estimate; the bakery confirms the final price.
+8. **Prices** come only from `data/prices.ts` (per branch). Never hard-code a price in a component: use `<Price prices={…} />` and `<BranchToggle />` from `components/product/BranchPrice.tsx`. The visitor's branch is remembered in `useUI().branch` (DEFAULT_BRANCH until mounted). Never write a branch id or city in a component: read `branches`/`BRANCH_IDS`. The Studio total uses the branch picked in its last step and is an estimate; the bakery confirms the final price.
 9. **Accessibility:**
    - Keep the skip link, `aria-label`s on icon buttons, focus management in dialogs (ref focus, not `autoFocus`) and `role="img"` on the SVG cake.
-   - Sounds stay off by default; haptics only on user gestures.
+   - Sound effects stay off by default; haptics only on user gestures.
+   - Background café music, cozy café lo-fi that follows the scroll: brighter with more groove while scrolling, mellow at rest (`lib/lofi.ts`, synthesised, no audio files; `components/providers/MusicPlayer.tsx`) is ON by default at
+     the owner's request (2026-12-18): it fades in on the first tap/click/key (browser autoplay rules), plays across scrolling and
+     page changes, pauses in hidden tabs, and the floating bottom-left button turns it off (`useUI().music`, remembered).
 10. **Lint config:** prettier errors fail lint; the tailwind plugin enforces shorthand (`size-*`, `inset-x-0`, `h-svh`) and negative arbitrary values written as `mr-[-0.08em]`. `@typescript-eslint/no-unused-vars` warns, and `_`-prefixed args are ignored.
 11. **Privacy:** don't send the owner's personal details to external services. Don't deploy publicly (for example to Vercel) or commit/push without the owner asking.
 
 ## Outstanding owner TODOs
 
-- Kathmandu street address (only the Google Maps pin is known: 27.6941149, 85.3668444). Confirm WhatsApp `9779814306104` (used for both branches). Delivery charges/area (currently "confirmed over chat").
+- Confirm WhatsApp `9779814306104` (used for both branches). Delivery charges/area (currently "confirmed over chat").
 - Kathmandu prices for cup cakes and pastries (`data/prices.ts`, currently "Ask our Kathmandu branch").
 - Custom-cake lead time (`LEAD_DAYS`, currently 1). Real product names (currently "Category · Design NN"). Bread products (none in the catalogue yet).
 - Language/community name and translation for "Namsewal" (`data/brand.ts`).
@@ -171,5 +194,5 @@ public/video.mp4             old low-quality behind-the-scenes clip
 
 1. Run `npx tsc --noEmit` and `npx next lint`; both must be clean.
 2. Load the affected pages on the dev server and check the browser console for hydration errors.
-3. Check desktop (1440×900) and mobile (390×844), and test with `prefers-reduced-motion: reduce` (you should see the 2D cake and no curtain).
+3. Check desktop (1440×900) and mobile (390×844), and test with `prefers-reduced-motion: reduce` (you should see the 2D cake and no opening screen).
 4. If you run `npm run build`, stop the dev server first.

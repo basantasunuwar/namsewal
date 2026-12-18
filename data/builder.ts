@@ -1,7 +1,8 @@
-import type { BranchId } from "./branches";
+import { DEFAULT_BRANCH, type BranchId } from "./branches";
 import {
   CUSTOMIZATION_FEE as FEE,
   priceOfDesign,
+  lowest,
   type BranchPrice,
 } from "./prices";
 
@@ -170,10 +171,10 @@ export const isCustomized = (c: CakeConfig) =>
 
 export const priceOf = (c: CakeConfig) => {
   const sponge = SPONGES.find((s) => s.id === c.sponge) ?? SPONGES[0];
-  // Every Studio sponge has a price at both branches (see data/prices.ts).
-  const perLb = sponge.prices[c.branch] ?? sponge.prices.itahari;
+  // A branch without its own price falls back to the lowest listed one.
+  const perLb = sponge.prices[c.branch] ?? lowest(sponge.prices) ?? 0;
   const base = perLb * c.weight;
-  const fee = isCustomized(c) ? (FEE[c.branch] ?? FEE.itahari) : 0;
+  const fee = isCustomized(c) ? (FEE[c.branch] ?? lowest(FEE) ?? 0) : 0;
   return { base, fee, total: base + fee, perLb };
 };
 
@@ -186,7 +187,7 @@ export const defaultConfig = (): CakeConfig => ({
   frosting: DEFAULT_FROSTING,
   toppings: [],
   message: "",
-  branch: "itahari",
+  branch: DEFAULT_BRANCH,
   delivery: false,
   date: "",
   time: "",

@@ -3,32 +3,35 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { IconMapPin } from "@tabler/icons-react";
 import { useId } from "react";
-import type { BranchId } from "@/data/branches";
+import {
+  DEFAULT_BRANCH,
+  branches,
+  getBranch,
+  isBranchId,
+  type BranchId,
+} from "@/data/branches";
 import type { BranchPrice } from "@/data/prices";
 import { useMounted } from "@/lib/hooks";
 import { useUI } from "@/lib/store/ui";
 import { npr } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
-const BRANCHES: { id: BranchId; label: string }[] = [
-  { id: "itahari", label: "Itahari" },
-  { id: "kathmandu", label: "Kathmandu" },
-];
+const BRANCHES = branches.map((b) => ({ id: b.id, label: b.city }));
 
-export const branchLabel = (b: BranchId) =>
-  b === "itahari" ? "Itahari" : "Kathmandu";
+export const branchLabel = (b: BranchId) => getBranch(b).city;
 
 /**
- * The branch whose prices are shown. Itahari until mounted, so server and
- * client render the same markup; then the visitor's saved choice.
+ * The branch whose prices are shown. The first branch until mounted, so
+ * server and client render the same markup; then the visitor's saved choice
+ * (ignored if that branch no longer exists).
  */
 export function useBranch(): BranchId {
   const mounted = useMounted();
   const branch = useUI((s) => s.branch);
-  return mounted ? branch : "itahari";
+  return mounted && isBranchId(branch) ? branch : DEFAULT_BRANCH;
 }
 
-/** Segmented "Prices for: Itahari | Kathmandu" switch, remembered site-wide. */
+/** Segmented "Prices for: Itahari | Kathmandu | …" switch, remembered site-wide. */
 export function BranchToggle({
   className,
   label = true,
@@ -95,13 +98,19 @@ export function Price({
   prices,
   className,
   missingClassName,
+  onlyAt,
 }: {
   prices: BranchPrice;
   className?: string;
   missingClassName?: string;
+  /** Sold only at these branches: elsewhere says "Only at …" instead of "Ask". */
+  onlyAt?: BranchId[];
 }) {
   const branch = useBranch();
   const value = prices[branch];
+  const missing = onlyAt?.length
+    ? `Only at ${onlyAt.map(branchLabel).join(" & ")}`
+    : `Ask our ${branchLabel(branch)} branch`;
   return (
     <span className="relative inline-flex overflow-hidden align-bottom">
       <AnimatePresence mode="popLayout" initial={false}>
@@ -118,9 +127,7 @@ export function Price({
               : cn("whitespace-nowrap", className),
           )}
         >
-          {value === undefined
-            ? `Ask our ${branchLabel(branch)} branch`
-            : npr(value)}
+          {value === undefined ? missing : npr(value)}
         </motion.span>
       </AnimatePresence>
     </span>

@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { branches } from "@/data/branches";
 
 export const alt = "Namsewal Bakery: we bake happiness";
 export const size = { width: 1200, height: 630 };
@@ -29,7 +30,7 @@ export default function OG() {
             textTransform: "uppercase",
           }}
         >
-          Itahari · Kathmandu
+          {branches.map((b) => b.city).join(" · ")}
         </div>
         <div style={{ fontSize: 120, lineHeight: 1, marginTop: 20 }}>
           Namsewal Bakery

@@ -14,6 +14,7 @@ import { MILESTONES, plus } from "@/data/brand";
 import { cn } from "@/lib/utils";
 import JoinedHands from "../ui/JoinedHands";
 import { Odometer, TiltCard } from "../ui/motion";
+import { branchCities, branchCountLabel, everyBranch } from "@/data/branches";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -128,13 +129,13 @@ const FACTS = [
   },
   {
     icon: IconBuildingStore,
-    title: "Two branches",
-    text: "Itahari & Kathmandu",
+    title: branchCountLabel(),
+    text: branchCities(),
   },
   {
     icon: IconTruckDelivery,
     title: "Home delivery",
-    text: "From both branches",
+    text: `From ${everyBranch()}`,
   },
   {
     icon: IconClock,
@@ -227,7 +228,7 @@ export default function Milestones() {
             index={0}
             value={plus(MILESTONES.happyCustomers)}
             label="Happy customers"
-            caption="Families who have celebrated with a Namsewal cake at our Itahari and Kathmandu branches."
+            caption={`Families who have celebrated with a Namsewal cake at our ${branchCities()} branches.`}
             icon={IconMoodHeart}
           />
           <StatCard

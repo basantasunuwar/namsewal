@@ -12,8 +12,8 @@ export default function AchievementsPage() {
   return (
     <>
       <PageHero
-        eyebrow="Trophy cabinet"
-        title="Your baking badges."
+        eyebrow="The display case"
+        title="Your baking badges, fresh from the oven."
         intro="Explore the site, design cakes and find our branches to unlock them all. Progress is saved on this device."
       />
       <TrophyCabinet />

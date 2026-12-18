@@ -1,10 +1,19 @@
 // Server-side catalogue built from categoryData.ts + generated image metadata.
 // Import only from server components; pass the plain objects to clients.
 
-import { PRICE_LIST, priceOfDesign, type BranchPrice } from "./prices";
+import type { BranchId } from "./branches";
+import {
+  MENU_BOARD,
+  PRICE_LIST,
+  lowest,
+  pricedAt,
+  priceOfDesign,
+  type BranchPrice,
+  type Per,
+} from "./prices";
 import { categories } from "./categoryData";
 import imageMeta from "./imageMeta.json";
-import { STOCK, type Credit } from "./stock";
+import { STOCK, STOCK_DESIGNS, type Credit } from "./stock";
 
 export type Unit = "per_lb" | "per_piece";
 
@@ -21,13 +30,19 @@ export type Product = {
   name: string;
   categorySlug: string;
   categoryName: string;
-  /** Itahari price (the lowest), used for sorting and "from" prices. */
+  /** Lowest price at any branch, used for sorting and "from" prices. */
   price: number;
   /** Price at each branch, from data/prices.ts. */
   prices: BranchPrice;
   unit: Unit;
   customizable: boolean;
   image: Img;
+  /** Sold only at these branches (menu-board flavour cakes). */
+  onlyAt?: BranchId[];
+  /** Set when the photo is licensed stock, shown as "for illustration". */
+  credit?: Credit;
+  /** Not one of the photographed collections: no collection page. */
+  extra?: boolean;
 };
 
 export type Category = {
@@ -187,17 +202,37 @@ export const catalog: Category[] = categories.map((c) => {
   const extra = EXTRAS[c.slug];
   const kind = /cake/i.test(c.name) ? c.name : `${c.name} cake`;
 
-  const products: Product[] = (c.cakes ?? []).map((cake, i) => ({
-    id: `${c.slug}-${pad(i + 1)}`,
-    name: `${c.name} · Design ${pad(i + 1)}`,
-    categorySlug: c.slug,
-    categoryName: c.name,
-    price: priceOfDesign(c.slug, i + 1).itahari,
-    prices: priceOfDesign(c.slug, i + 1),
-    unit,
-    customizable: unit === "per_lb",
-    image: img(cake.image, `${kind}, design ${i + 1}, from Namsewal Bakery`),
-  }));
+  // Licensed photos replace our own design photos where listed (owner, 2026-12-18).
+  const stockDesigns = STOCK_DESIGNS[c.slug]
+    ? [STOCK[c.slug], ...STOCK_DESIGNS[c.slug]].filter(Boolean)
+    : undefined;
+  const products: Product[] = stockDesigns
+    ? stockDesigns.map((d, i) => ({
+        id: `${c.slug}-${pad(i + 1)}`,
+        name: `${c.name} · Design ${pad(i + 1)}`,
+        categorySlug: c.slug,
+        categoryName: c.name,
+        price: lowest(priceOfDesign(c.slug, i + 1)) ?? 0,
+        prices: priceOfDesign(c.slug, i + 1),
+        unit,
+        customizable: unit === "per_lb",
+        image: img(d.src, `${kind}, design ${i + 1}`),
+        credit: d.credit,
+      }))
+    : (c.cakes ?? []).map((cake, i) => ({
+        id: `${c.slug}-${pad(i + 1)}`,
+        name: `${c.name} · Design ${pad(i + 1)}`,
+        categorySlug: c.slug,
+        categoryName: c.name,
+        price: lowest(priceOfDesign(c.slug, i + 1)) ?? 0,
+        prices: priceOfDesign(c.slug, i + 1),
+        unit,
+        customizable: unit === "per_lb",
+        image: img(
+          cake.image,
+          `${kind}, design ${i + 1}, from Namsewal Bakery`,
+        ),
+      }));
 
   // Best hero: curated, else the highest-resolution non-poster product photo.
   const candidates = [c.image, ...(c.cakes ?? []).map((k) => k.image)]
@@ -209,7 +244,7 @@ export const catalog: Category[] = categories.map((c) => {
   return {
     slug: c.slug,
     name: c.name,
-    price: catPrices.itahari,
+    price: lowest(catPrices) ?? 0,
     prices: catPrices,
     unit,
     short: c.metadescription,
@@ -251,5 +286,107 @@ export const galleryImages = (minWidth = 800, limit = 14): Img[] => {
 };
 
 export const unitLabel = (u: Unit) => (u === "per_lb" ? "per lb" : "per piece");
+
+export type BoardRow = {
+  name: string;
+  note?: string;
+  /** Collection page, for photographed collections. */
+  href?: string;
+  /** Small cover image, for photographed collections. */
+  image?: Img;
+  price: BranchPrice;
+  per: Per;
+  /** Some designs cost more: show "from". */
+  from?: boolean;
+  /** Sold only at the branches that have a price (MENU_BOARD items). */
+  exclusive: boolean;
+};
+
+export type BoardSection = {
+  id: string;
+  title: string;
+  per: Per;
+  rows: BoardRow[];
+};
+
+/** The printed-style menu: photographed collections first, then MENU_BOARD. */
+export function menuBoard(): BoardSection[] {
+  const collectionRow = (c: Category): BoardRow => ({
+    name: c.name,
+    note: `${c.products.length} designs`,
+    href: `/${c.slug}`,
+    image: c.hero,
+    price: c.prices,
+    per: PRICE_LIST[c.slug]?.per ?? "lb",
+    from: Object.keys(PRICE_LIST[c.slug]?.designs ?? {}).length > 0,
+    exclusive: false,
+  });
+  const byUnit = (u: Unit) => catalog.filter((c) => c.unit === u);
+  const sections: BoardSection[] = [
+    {
+      id: "cakes",
+      title: "Signature cakes",
+      per: "lb",
+      rows: byUnit("per_lb").map(collectionRow),
+    },
+    {
+      id: "pieces",
+      title: "Cup cakes & pastries",
+      per: "piece",
+      rows: byUnit("per_piece").map(collectionRow),
+    },
+    ...MENU_BOARD.map((s) => ({
+      id: s.id,
+      title: s.title,
+      per: s.per,
+      rows: s.items.map((i) => ({
+        name: i.name,
+        note: i.note,
+        price: i.price,
+        per: i.per ?? s.per,
+        image: extraImage(i),
+        exclusive: true,
+      })),
+    })),
+  ];
+  return sections.filter((s) => s.rows.length > 0);
+}
+
+function extraImage(i: (typeof MENU_BOARD)[number]["items"][number]) {
+  if (!i.slug) return undefined;
+  const src = i.photo ?? STOCK[i.slug]?.src;
+  return src ? img(src, `${i.name} cake`) : undefined;
+}
+
+/**
+ * Menu-board cakes that have a photo, as cards for the "Cake designs" view:
+ * one card per flavour, sold only where priced. Stock photos carry their
+ * credit so the card can say the photo is for illustration.
+ */
+export const extraProducts = (): Product[] =>
+  MENU_BOARD.flatMap((s) =>
+    s.items.flatMap((i) => {
+      const image = extraImage(i);
+      if (!i.slug || !image) return [];
+      const unit: Unit = (i.per ?? s.per) === "lb" ? "per_lb" : "per_piece";
+      const name = /cake/i.test(i.name) ? i.name : `${i.name} cake`;
+      return [
+        {
+          id: i.slug,
+          name,
+          categorySlug: i.slug,
+          categoryName: i.name.replace(/ theme cake$/i, ""),
+          price: lowest(i.price) ?? 0,
+          prices: i.price,
+          unit,
+          customizable: unit === "per_lb",
+          image: { ...image, alt: name },
+          onlyAt: pricedAt(i.price),
+          credit: i.photo ? undefined : STOCK[i.slug]?.credit,
+          extra: true,
+        },
+      ];
+    }),
+  );
 
 export { CUSTOMIZATION_FEE } from "./prices";

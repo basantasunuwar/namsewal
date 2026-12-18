@@ -22,32 +22,80 @@ const LINKS: Partial<Record<AchievementId, string>> = {
   "order-up": "/build",
 };
 
-function Ring({ value, size = 120 }: { value: number; size?: number }) {
-  const r = size / 2 - 6;
-  const c = 2 * Math.PI * r;
+/**
+ * Progress as a layered cake: sponge and cream rise from the plate as badges
+ * unlock; a cherry drops on top when every badge is earned.
+ */
+function CakeMeter({ value }: { value: number }) {
+  const H = 96; // cake height inside the 140×140 box
   return (
-    <svg width={size} height={size} className="-rotate-90" aria-hidden>
-      <circle
-        cx={size / 2}
-        cy={size / 2}
-        r={r}
+    <svg width="140" height="140" viewBox="0 0 140 140" aria-hidden>
+      <defs>
+        <clipPath id="cm-cake">
+          <rect x="22" y="30" width="96" height={H} rx="10" />
+        </clipPath>
+        <pattern
+          id="cm-layers"
+          width="96"
+          height="24"
+          patternUnits="userSpaceOnUse"
+          x="22"
+          y="30"
+        >
+          <rect width="96" height="17" fill="#5A3424" />
+          <rect y="17" width="96" height="7" fill="#FFF8F0" />
+        </pattern>
+      </defs>
+      <ellipse cx="70" cy="130" rx="62" ry="7" fill="#3A2418" />
+      <rect
+        x="22"
+        y="30"
+        width="96"
+        height={H}
+        rx="10"
+        fill="none"
         stroke="#3A2418"
-        strokeWidth="8"
-        fill="none"
+        strokeWidth="2"
+        strokeDasharray="5 5"
       />
-      <motion.circle
-        cx={size / 2}
-        cy={size / 2}
-        r={r}
-        stroke="#D4A373"
-        strokeWidth="8"
-        fill="none"
-        strokeLinecap="round"
-        strokeDasharray={c}
-        initial={{ strokeDashoffset: c }}
-        animate={{ strokeDashoffset: c * (1 - value) }}
-        transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
-      />
+      <g clipPath="url(#cm-cake)">
+        <motion.rect
+          x="22"
+          width="96"
+          fill="url(#cm-layers)"
+          initial={{ y: 30 + H, height: 0 }}
+          animate={{ y: 30 + H * (1 - value), height: H * value }}
+          transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
+        />
+        <motion.path
+          d="M22 0 h96 v6 q-6 10 -12 0 q-6 12 -12 0 q-6 8 -12 0 q-6 12 -12 0 q-6 9 -12 0 q-6 12 -12 0 q-6 8 -12 0 q-6 11 -12 0z"
+          fill="#FFFDF9"
+          initial={{ y: 30 + H }}
+          animate={{ y: 30 + H * (1 - value), opacity: value > 0 ? 1 : 0 }}
+          transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
+        />
+      </g>
+      {value >= 1 && (
+        <motion.g
+          initial={{ y: -40, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{
+            type: "spring",
+            stiffness: 260,
+            damping: 12,
+            delay: 1.4,
+          }}
+        >
+          <path
+            d="M70 18 q4 -10 12 -12"
+            stroke="#4E6B2F"
+            strokeWidth="2"
+            fill="none"
+          />
+          <circle cx="70" cy="22" r="8" fill="#B3261E" />
+          <circle cx="67" cy="19" r="2" fill="#FFFFFF88" />
+        </motion.g>
+      )}
     </svg>
   );
 }
@@ -68,21 +116,18 @@ export default function TrophyCabinet() {
     <section className="container-x pb-32">
       <div className="mb-14 flex flex-col items-center gap-6 rounded-[2rem] border border-cream-50/10 bg-cocoa-900 p-8 sm:flex-row sm:p-10">
         <div className="relative">
-          <Ring value={count / ACHIEVEMENTS.length} />
-          <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="font-display text-3xl tabular-nums">{count}</span>
-            <span className="text-xs text-cream-50/50">
-              of {ACHIEVEMENTS.length}
-            </span>
+          <CakeMeter value={count / ACHIEVEMENTS.length} />
+          <div className="absolute -right-2 top-0 rounded-full bg-caramel-400 px-2.5 py-1 text-xs font-semibold tabular-nums text-cocoa-950">
+            {count}/{ACHIEVEMENTS.length}
           </div>
         </div>
         <div className="flex-1 text-center sm:text-left">
           <p className="font-display text-3xl">
             {count === ACHIEVEMENTS.length
-              ? "Head Baker! You've done it all."
+              ? "Head Baker! Cherry on top."
               : count === 0
-                ? "Your cabinet is empty… for now."
-                : "Keep going, you're rising nicely."}
+                ? "The display case is empty… for now."
+                : "Keep going, your cake is rising nicely."}
           </p>
           <p className="mt-2 text-cream-50/60">
             Badges are stored only in this browser. No account needed.
@@ -138,12 +183,27 @@ export default function TrophyCabinet() {
               }}
               style={{ transformPerspective: 800 }}
               className={cn(
-                "group relative flex flex-col items-center gap-4 overflow-hidden rounded-3xl border p-8 text-center",
+                "group relative flex flex-col items-center gap-4 overflow-hidden rounded-3xl border p-8 pb-10 text-center",
                 on
                   ? "border-caramel-400/40 bg-gradient-to-b from-cocoa-800 to-cocoa-900"
                   : "border-cream-50/10 bg-cocoa-900/60",
               )}
             >
+              {/* Display-case glass: a sheen sweeps across on hover */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-cream-50/10 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-[450%]"
+              />
+              {/* Wooden shelf edge */}
+              <span
+                aria-hidden
+                className="absolute inset-x-0 bottom-0 h-3 bg-gradient-to-b from-[#8A5A3B] to-[#5A3424]"
+              />
+              {on && (
+                <span className="absolute left-4 top-4 rotate-[-8deg] rounded-full bg-cherry-500 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-cream-50">
+                  Fresh
+                </span>
+              )}
               {on && (
                 <span
                   aria-hidden
@@ -159,6 +219,12 @@ export default function TrophyCabinet() {
                 className="relative"
               >
                 <Medal a={a} unlocked={on} size={104} />
+                {!on && (
+                  <span
+                    aria-hidden
+                    className="absolute -inset-3 rounded-t-full border border-cream-50/15 bg-gradient-to-br from-cream-50/10 to-transparent backdrop-blur-[1px]"
+                  />
+                )}
               </motion.div>
               <div className="relative">
                 <p
@@ -202,7 +268,7 @@ export default function TrophyCabinet() {
                       Go unlock →
                     </Link>
                   ) : (
-                    <span className="text-cream-50/30">Locked</span>
+                    <span className="text-cream-50/30">Still baking…</span>
                   )}
                 </p>
               </div>

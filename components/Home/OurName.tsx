@@ -12,6 +12,7 @@ import {
 } from "@tabler/icons-react";
 import { GREETING } from "@/data/brand";
 import JoinedHands from "../ui/JoinedHands";
+import { branchCities } from "@/data/branches";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -19,7 +20,7 @@ const PILLARS = [
   {
     icon: IconDoor,
     title: "A greeting at the door",
-    body: "Whoever walks into our Itahari or Kathmandu bakery is greeted with joined hands and welcomed like family.",
+    body: `Whoever walks into any of our bakeries, in ${branchCities()}, is greeted with joined hands and welcomed like family.`,
   },
   {
     icon: IconGift,

@@ -228,3 +228,8 @@ html.lenis body {
     }
   }
 }
+
+/* The opening already played this session: never paint it again. */
+.skip-preloader .preloader-root {
+  display: none;
+}

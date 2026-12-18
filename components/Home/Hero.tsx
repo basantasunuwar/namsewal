@@ -10,7 +10,9 @@ import {
 } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import type { Variants } from "framer-motion";
 import { IconArrowRight } from "@tabler/icons-react";
+import { branchCities } from "@/data/branches";
 import { GREETING, MILESTONES, plus } from "@/data/brand";
 import { BLACK_FOREST } from "@/data/builder";
 import { priceOfDesign } from "@/data/prices";
@@ -18,6 +20,7 @@ import { burst, haptic, sfx } from "@/lib/fx";
 import { useMounted } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 import { useAchievements } from "@/lib/store/achievements";
+import { useIntro } from "@/lib/store/intro";
 import { timeGreeting } from "@/lib/time";
 import CakeStage from "../cake/CakeStage";
 import { FlourDust } from "../illustrations";
@@ -27,34 +30,40 @@ import { Magnetic } from "../ui/motion";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-function Letters({
-  text,
-  delay = 0,
-  className,
-}: {
-  text: string;
-  delay?: number;
-  className?: string;
-}) {
+/** Entrance: the column staggers its children in once the opening lifts. */
+const COLUMN: Variants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.09, delayChildren: 0.35 } },
+};
+const RISE: Variants = {
+  hidden: { opacity: 0, y: 18 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE } },
+};
+const LINE: Variants = {
+  hidden: { y: "110%" },
+  show: { y: "0%", transition: { duration: 1.1, ease: EASE } },
+};
+
+/** One headline line rising out of a mask; letters still lift on hover. */
+function Line({ text, className }: { text: string; className?: string }) {
   return (
-    <span className={className} aria-hidden>
-      {Array.from(text).map((ch, i) => (
-        <span
-          key={i}
-          className="mt-[-0.1em] inline-block overflow-hidden pt-[0.1em] align-bottom"
-        >
-          <motion.span
-            className="inline-block"
-            initial={{ y: "105%" }}
-            animate={{ y: "0%" }}
-            transition={{ duration: 1, ease: EASE, delay: delay + i * 0.035 }}
+    <span
+      className={cn(
+        "mt-[-0.1em] block overflow-hidden pb-[0.04em] pt-[0.1em]",
+        className,
+      )}
+      aria-hidden
+    >
+      <motion.span className="block" variants={LINE}>
+        {Array.from(text).map((ch, i) => (
+          <span
+            key={i}
+            className="inline-block transition-[transform,color] duration-300 ease-out hover:translate-y-[-0.08em] hover:text-caramel-200"
           >
-            <span className="inline-block transition-[transform,color] duration-300 ease-out hover:translate-y-[-0.08em] hover:text-caramel-200">
-              {ch === " " ? " " : ch}
-            </span>
-          </motion.span>
-        </span>
-      ))}
+            {ch === " " ? "\u00A0" : ch}
+          </span>
+        ))}
+      </motion.span>
     </span>
   );
 }
@@ -287,6 +296,8 @@ function GreetBack() {
 export default function Hero() {
   const ref = useRef<HTMLElement>(null);
   const mounted = useMounted();
+  const ready = useIntro((s) => s.done);
+  const stage = ready ? "show" : "hidden";
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end start"],
@@ -315,37 +326,29 @@ export default function Hero() {
         <motion.div
           style={{ y: textY, opacity: fade }}
           className="relative z-10 order-2 lg:order-1"
+          variants={COLUMN}
+          initial="hidden"
+          animate={stage}
         >
-          <motion.p
-            className="eyebrow mb-6"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.8 }}
-          >
+          <motion.p className="eyebrow mb-6" variants={RISE}>
             <span className="font-display text-base normal-case italic tracking-normal text-caramel-300">
               {GREETING.word}
             </span>
             {mounted
-              ? ` · ${timeGreeting()} from Itahari & Kathmandu`
-              : " · Itahari & Kathmandu"}
+              ? ` · ${timeGreeting()} from ${branchCities()}`
+              : ` · ${branchCities()}`}
           </motion.p>
           <h1
             id="hero-title"
             className="font-display text-fluid-hero tracking-tight"
             aria-label="We bake happiness."
           >
-            <Letters text="We bake" delay={0.3} className="block" />
-            <Letters
-              text="happiness."
-              delay={0.55}
-              className="block italic text-caramel-300"
-            />
+            <Line text="We bake" />
+            <Line text="happiness." className="italic text-caramel-300" />
           </h1>
           <motion.p
             className="mt-8 max-w-md text-lg text-cream-50/70"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.1, duration: 0.9, ease: EASE }}
+            variants={RISE}
           >
             Black Forest, red velvet, designer cakes, cupcakes and pastries,
             made by hand in our kitchen. Or design your own cake, layer by
@@ -353,9 +356,7 @@ export default function Hero() {
           </motion.p>
           <motion.div
             className="mt-10 flex flex-wrap items-center gap-4"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.3, duration: 0.9, ease: EASE }}
+            variants={RISE}
           >
             <Magnetic>
               <Link href="/build" className="btn-primary px-8 py-4 text-base">
@@ -368,18 +369,12 @@ export default function Hero() {
               </Link>
             </Magnetic>
           </motion.div>
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.8, duration: 0.8 }}
-          >
+          <motion.div variants={RISE}>
             <GreetBack />
           </motion.div>
           <motion.p
             className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-cream-50/60"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 2, duration: 0.8, ease: EASE }}
+            variants={RISE}
           >
             <span>
               Serving happiness for{" "}
@@ -400,9 +395,11 @@ export default function Hero() {
         <motion.div
           style={{ y: cakeY }}
           className="relative order-1 -mx-5 h-[52svh] sm:mx-0 lg:order-2 lg:h-[78svh]"
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.4, ease: EASE, delay: 0.2 }}
+          initial={{ opacity: 0, scale: 0.96 }}
+          animate={
+            ready ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.96 }
+          }
+          transition={{ duration: 1.4, ease: EASE, delay: 0.25 }}
         >
           <CakeStage config={BLACK_FOREST} showpiece className="size-full" />
           <Link

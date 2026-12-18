@@ -367,7 +367,11 @@ export default function ReviewsShowcase({
                 </p>
                 <p className="mt-1 text-xs text-cream-50/60">
                   {total.toLocaleString("en-US")} reviews across{" "}
-                  {rated.length === 1 ? rated[0].city : "both branches"}
+                  {rated.length === 1
+                    ? rated[0].city
+                    : rated.length === 2
+                      ? "both branches"
+                      : `${rated.length} branches`}
                 </p>
               </div>
             </motion.div>

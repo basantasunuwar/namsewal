@@ -1,11 +1,13 @@
+import Image from "next/image";
 import Link from "next/link";
+import PrintedMenu from "../product/PrintedMenu";
 import {
   IconBrandFacebook,
   IconBrandInstagram,
   IconMail,
   IconPhone,
 } from "@tabler/icons-react";
-import { branches, SOCIAL, telHref } from "@/data/branches";
+import { branches, everyBranch, SOCIAL, telHref } from "@/data/branches";
 import { formatHours } from "@/lib/time";
 import { catalog } from "@/data/catalog";
 
@@ -14,6 +16,13 @@ export default function Footer() {
     <footer className="relative overflow-hidden border-t border-cream-50/10 bg-cocoa-950 pt-20">
       <div className="container-x grid gap-12 md:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-4">
+          <Image
+            src="/brand/logo.jpg"
+            alt="Namsewal Bakery, since 2015"
+            width={112}
+            height={112}
+            className="size-28 rounded-3xl ring-1 ring-cream-50/10"
+          />
           <p className="font-display text-3xl">
             Where every bite feels like home.
           </p>
@@ -110,7 +119,17 @@ export default function Footer() {
             {branches[0].hours && (
               <p>Open every day, {formatHours(branches[0].hours)}</p>
             )}
-            <p>Home delivery from both branches</p>
+            <p>Home delivery from {everyBranch()}</p>
+            {branches
+              .filter((b) => b.menuImage)
+              .map((b) => (
+                <PrintedMenu
+                  key={b.id}
+                  src={b.menuImage!}
+                  title={`${b.city} menu`}
+                  variant="link"
+                />
+              ))}
             {branches[0].email && (
               <a
                 href={`mailto:${branches[0].email}`}
@@ -133,7 +152,7 @@ export default function Footer() {
       <div className="container-x flex flex-col items-center justify-between gap-2 border-t border-cream-50/10 py-6 text-xs text-cream-50/50 sm:flex-row">
         <p>
           © {new Date().getFullYear()} Namsewal Bakery. All rights reserved.
-          Collection cover photos from{" "}
+          Cake photos are for illustration, from{" "}
           <a
             href="https://www.pexels.com"
             target="_blank"
